@@ -83,10 +83,12 @@ for p in $WM2TJ_POLKIT_AGENT \
 	/usr/lib/*/polkit-mate/polkit-mate-authentication-agent-1 \
 	/usr/libexec/polkit-gnome-authentication-agent-1 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 \
 	/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 \
-	/usr/libexec/xfce-polkit/xfce-polkit /usr/lib/xfce-polkit/xfce-polkit lxpolkit \
-	/usr/libexec/polkit-kde-authentication-agent-1 /usr/lib/polkit-kde-authentication-agent-1
+	/usr/libexec/xfce-polkit/xfce-polkit /usr/lib/xfce-polkit/xfce-polkit /usr/libexec/xfce-polkit lxpolkit \
+	/usr/libexec/polkit-kde-authentication-agent-1 /usr/lib/polkit-kde-authentication-agent-1 \
+	/usr/lib/*/libexec/polkit-kde-authentication-agent-1
 do
-    command -v "$p" >/dev/null 2>&1 && { "$p" & break; }
+    # dash's "command -v" also accepts a directory (/usr/libexec/xfce-polkit is one on some systems)
+    command -v "$p" >/dev/null 2>&1 && [ ! -d "$p" ] && { "$p" & break; }
 done
 # Desktop notifications (org.freedesktop.Notifications): neither wm2tj nor
 # wm2tj-bar shows them, and GNOME draws them inside gnome-shell, so start a
