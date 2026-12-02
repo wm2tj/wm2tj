@@ -1,3 +1,19 @@
+wm2tj (0.1.0~beta23) unstable; urgency=medium
+
+  * On a system that also has GNOME, installing wm2tj brought in no polkit
+    agent and no notification daemon: the virtual packages it recommended
+    (polkit-1-auth-agent, notification-daemon) are also provided by
+    gnome-shell, which does not run in a wm2tj session.  Without an agent
+    every request for an administrator password failed silently -- the
+    Software Updater, for one, closed as soon as "Install Now" was
+    pressed.  wm2tj now recommends only agents and daemons that
+    wm2-session starts (mate-polkit, dunst first), so apt installs one.
+  * wm2-session also finds xfce-polkit at /usr/libexec/xfce-polkit (its
+    place on Debian and Ubuntu) and the KDE agent under
+    /usr/lib/<triplet>/libexec.
+
+ -- tetsu <wm2tj@biz.kaie-net.com>  Wed, 02 Dec 2026 20:39:01 +0900
+
 wm2tj (0.1.0~beta22) unstable; urgency=medium
 
   * Every click could stop working (the pointer still moved) until the
