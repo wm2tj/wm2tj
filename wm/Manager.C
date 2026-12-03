@@ -663,11 +663,11 @@ void WindowManager::updateDynamicDesktops()
 // it, with its dialogs, to the desktop on that side and go there with it.
 // No wrapping; with dynamic_desktops the empty desktop at the end is there
 // to be moved onto.  (cx, cy) is where the drag has the client now and
-// (px, py) the pointer.  Going right, the window is carried over to the
-// left of the next desktop with the pointer, as if the desktops lay side
-// by side: left at the right edge its body would hang off the screen (the
-// tab is on its left).  Going left it stays at the left edge, already on
-// screen.  *shift is how far it was carried (0 if not).
+// (px, py) the pointer.  The window is carried, with the pointer, to the
+// far side of the new desktop as the desktops slide, as if they lay side by
+// side: going right it ends at the left edge, going left with its right
+// side at the right edge (left at the edge it was pushed against, a big
+// window would hang off the screen).  *shift is how far it was carried.
 Boolean WindowManager::flipDesktop(Client *c, int dir, int cx, int cy,
 				   int px, int py, int *shift)
 {
@@ -681,14 +681,23 @@ Boolean WindowManager::flipDesktop(Client *c, int dir, int cx, int cy,
 	if (t->isTransient() && !t->isOffDesktop() && c->hasWindow(t->transientFor()))
 	    t->setDesktop(d);
     }
+    // one screen across, but no further than to have the frame at the far
+    // edge, and the pointer clear of that edge (else it would count as held
+    // there and flip straight back)
+    int W = DisplayWidth(m_display, m_screenNumber);
+    int left = cx - c->frameIndent();		// frame's left now
     if (dir > 0) {
-	// one screen to the left, but no further than to have the frame
-	// at the left edge, and the pointer clear of that edge (else it
-	// would count as held there and flip straight back)
-	int s = -DisplayWidth(m_display, m_screenNumber);
-	if (cx + s < c->frameIndent()) s = c->frameIndent() - cx;
+	int s = -W;
+	if (left + s < 0) s = -left;
 	if (px + s < 1) s = 1 - px;
 	if (s < 0) *shift = s;
+    } else {
+	Window r; int fx, fy; unsigned int fw = 0, fh, bw, dp;
+	XGetGeometry(m_display, c->frame(), &r, &fx, &fy, &fw, &fh, &bw, &dp);
+	int s = W;
+	if (left + s + (int)fw > W) s = W - (int)fw - left;
+	if (px + s > W - 2) s = W - 2 - px;
+	if (s > 0) *shift = s;
     }
     c->mapRaised();		// on top of the windows already there
     slideToDesktop(d, dir, c, cx, cy, px, py, *shift);

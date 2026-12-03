@@ -34,6 +34,7 @@ public:
     void slideBy(int dx) { m_border->moveTo(m_x + dx, m_y); }	// frame only
     void slideTo(int x, int y) { m_border->moveTo(x, y); }	// frame only
     int  frameIndent() { return m_border->xIndent(); }	// frame left to client x
+    Window frame() { return m_border->parent(); }
     void rename();
     void kill();
     void mapRaised();		// without activating

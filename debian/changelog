@@ -1,3 +1,12 @@
+wm2tj (0.1.0~beta27) unstable; urgency=medium
+
+  * Going left too, a window dragged over to the next desktop is now
+    carried, with the pointer, to the other side of it: it comes to rest
+    with its right side at the right edge, rather than staying at the left
+    edge.  Each way the window lands where you would have come in.
+
+ -- tetsu <wm2tj@biz.kaie-net.com>  Thu, 03 Dec 2026 20:44:55 +0900
+
 wm2tj (0.1.0~beta26) unstable; urgency=medium
 
   * A window dragged over to the desktop on the right no longer stays at

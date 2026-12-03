@@ -1475,7 +1475,7 @@ Boolean Client::move(XButtonEvent *e)
 	    if (m_windowManager->flipDesktop(this, edge, x + xoff, y + yoff,
 					     x, y, &shift)) {
 		doSomething = True;
-		if (shift) {	// carried to the left with the pointer
+		if (shift) {	// carried across with the pointer
 		    x += shift;
 		    edge = 0;
 		}
