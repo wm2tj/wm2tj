@@ -662,10 +662,17 @@ void WindowManager::updateDynamicDesktops()
 // A window dragged against the outer left / right edge (Client::move): take
 // it, with its dialogs, to the desktop on that side and go there with it.
 // No wrapping; with dynamic_desktops the empty desktop at the end is there
-// to be moved onto.
-Boolean WindowManager::flipDesktop(Client *c, int dir)
+// to be moved onto.  (cx, cy) is where the drag has the client now and
+// (px, py) the pointer.  Going right, the window is carried over to the
+// left of the next desktop with the pointer, as if the desktops lay side
+// by side: left at the right edge its body would hang off the screen (the
+// tab is on its left).  Going left it stays at the left edge, already on
+// screen.  *shift is how far it was carried (0 if not).
+Boolean WindowManager::flipDesktop(Client *c, int dir, int cx, int cy,
+				   int px, int py, int *shift)
 {
     int d = m_currentDesktop + dir;
+    *shift = 0;
     if (c->isSticky() || d < 0 || d >= m_numDesktops) return False;
 
     c->setDesktop(d);
@@ -674,8 +681,17 @@ Boolean WindowManager::flipDesktop(Client *c, int dir)
 	if (t->isTransient() && !t->isOffDesktop() && c->hasWindow(t->transientFor()))
 	    t->setDesktop(d);
     }
+    if (dir > 0) {
+	// one screen to the left, but no further than to have the frame
+	// at the left edge, and the pointer clear of that edge (else it
+	// would count as held there and flip straight back)
+	int s = -DisplayWidth(m_display, m_screenNumber);
+	if (cx + s < c->frameIndent()) s = c->frameIndent() - cx;
+	if (px + s < 1) s = 1 - px;
+	if (s < 0) *shift = s;
+    }
     c->mapRaised();		// on top of the windows already there
-    slideToDesktop(d, dir, c);	// hides the rest, leaves these where they are
+    slideToDesktop(d, dir, c, cx, cy, px, py, *shift);
     updateDynamicDesktops();
     updateClientList();
     return True;
@@ -684,14 +700,16 @@ Boolean WindowManager::flipDesktop(Client *c, int dir)
 
 // switchToDesktop() for flipDesktop(): the old desktop's windows slide out
 // on the side we leave by and the new one's come in from the other, over
-// edge_flip_slide ms, while the dragged window (keep, already moved to d,
-// and its dialogs) stays put under the pointer.  Only frames move (m_x is
-// untouched), so the windows end where they were.
-void WindowManager::slideToDesktop(int d, int dir, Client *keep)
+// edge_flip_slide ms.  The dragged window (keep, already moved to d, and its
+// dialogs) stays put under the pointer, or with shift travels that far
+// along with the pointer.  Only frames move for the others (m_x is
+// untouched), so they end where they were.
+void WindowManager::slideToDesktop(int d, int dir, Client *keep,
+				   int cx, int cy, int px, int py, int shift)
 {
     int ms = wm2config.edge_flip_slide;
     int old = m_currentDesktop;
-    if (ms <= 0 || d == old) { switchToDesktop(d); return; }
+    if (d == old) return;
 
     int W = DisplayWidth(m_display, m_screenNumber);
     ClientList out, in;
@@ -701,7 +719,15 @@ void WindowManager::slideToDesktop(int d, int dir, Client *keep)
 	if (c->desktop() == old && !c->isOffDesktop()) out.append(c);
 	else if (c->desktop() == d && c->isOffDesktop()) in.append(c);
     }
-    if (out.count() == 0 && in.count() == 0) { switchToDesktop(d); return; }
+
+    if (ms <= 0 || (out.count() == 0 && in.count() == 0 && !shift)) {
+	switchToDesktop(d);
+	if (shift) {
+	    keep->slideTo(cx + shift, cy);
+	    XWarpPointer(m_display, None, m_root, 0, 0, 0, 0, px + shift, py);
+	}
+	return;
+    }
 
     // the incoming ones wait one screen away on the far side, mapped below
     // the dragged window (an unmapped frame keeps its place in the stack)
@@ -723,6 +749,11 @@ void WindowManager::slideToDesktop(int d, int dir, Client *keep)
 	int off = (int)(dir * W * e + (dir > 0 ? 0.5 : -0.5));
 	for (int i = 0; i < out.count(); ++i) out.item(i)->slideBy(-off);
 	for (int i = 0; i < in.count(); ++i)  in.item(i)->slideBy(dir * W - off);
+	if (shift) {
+	    int k = (int)(shift * e + (shift > 0 ? 0.5 : -0.5));
+	    keep->slideTo(cx + k, cy);
+	    XWarpPointer(m_display, None, m_root, 0, 0, 0, 0, px + k, py);
+	}
 
 	// paint the tabs of the frames coming in
 	XEvent ev;
