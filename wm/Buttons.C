@@ -1471,7 +1471,15 @@ Boolean Client::move(XButtonEvent *e)
 	// held against the outer edge for edge_flip_delay ms: on to the next
 	// desktop, and once more after each further wait while still held
 	if (edge && msSince(edgeSince) >= wm2config.edge_flip_delay) {
-	    if (m_windowManager->flipDesktop(this, edge)) doSomething = True;
+	    int shift;
+	    if (m_windowManager->flipDesktop(this, edge, x + xoff, y + yoff,
+					     x, y, &shift)) {
+		doSomething = True;
+		if (shift) {	// carried to the left with the pointer
+		    x += shift;
+		    edge = 0;
+		}
+	    }
 	    gettimeofday(&edgeSince, 0);
 	}
 
