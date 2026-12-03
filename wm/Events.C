@@ -15,6 +15,12 @@ int WindowManager::loop()
 	nextEvent(&ev);
 	m_currentTime = CurrentTime;
 
+	// The root menu's input method connection watches its server's
+	// window; only XFilterEvent tells Xlib it was destroyed (an ibus
+	// restart), and without that the next menu waits for ever on the
+	// old server with the pointer and keyboard grabbed.
+	if (ev.type == DestroyNotify) XFilterEvent(&ev, None);
+
 	switch (ev.type) {
 
 	case ButtonPress:
