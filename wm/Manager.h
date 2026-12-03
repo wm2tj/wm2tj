@@ -56,6 +56,7 @@ public:
     void publishDesktops();
     void updateDynamicDesktops();
     Boolean flipDesktop(Client *, int dir);	// take a dragged window to the next desktop
+    void slideToDesktop(int d, int dir, Client *keep);	// switchToDesktop, sliding
 
     // EWMH / panel support
     void updateClientList();

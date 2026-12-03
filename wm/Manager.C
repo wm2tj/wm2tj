@@ -674,11 +674,68 @@ Boolean WindowManager::flipDesktop(Client *c, int dir)
 	if (t->isTransient() && !t->isOffDesktop() && c->hasWindow(t->transientFor()))
 	    t->setDesktop(d);
     }
-    switchToDesktop(d);		// hides the rest, leaves these where they are
     c->mapRaised();		// on top of the windows already there
+    slideToDesktop(d, dir, c);	// hides the rest, leaves these where they are
     updateDynamicDesktops();
     updateClientList();
     return True;
+}
+
+
+// switchToDesktop() for flipDesktop(): the old desktop's windows slide out
+// on the side we leave by and the new one's come in from the other, over
+// edge_flip_slide ms, while the dragged window (keep, already moved to d,
+// and its dialogs) stays put under the pointer.  Only frames move (m_x is
+// untouched), so the windows end where they were.
+void WindowManager::slideToDesktop(int d, int dir, Client *keep)
+{
+    int ms = wm2config.edge_flip_slide;
+    int old = m_currentDesktop;
+    if (ms <= 0 || d == old) { switchToDesktop(d); return; }
+
+    int W = DisplayWidth(m_display, m_screenNumber);
+    ClientList out, in;
+    for (int i = 0; i < m_clients.count(); ++i) {
+	Client *c = m_clients.item(i);
+	if (!c->isNormal() || c->isSticky()) continue;
+	if (c->desktop() == old && !c->isOffDesktop()) out.append(c);
+	else if (c->desktop() == d && c->isOffDesktop()) in.append(c);
+    }
+    if (out.count() == 0 && in.count() == 0) { switchToDesktop(d); return; }
+
+    // the incoming ones wait one screen away on the far side, mapped below
+    // the dragged window (an unmapped frame keeps its place in the stack)
+    for (int i = 0; i < in.count(); ++i) {
+	in.item(i)->slideBy(dir * W);
+	in.item(i)->unhideForDesktop();
+    }
+    keep->mapRaised();
+    XSync(m_display, False);
+
+    struct timeval start, now;
+    gettimeofday(&start, 0);
+    for (;;) {
+	gettimeofday(&now, 0);
+	long el = (now.tv_sec - start.tv_sec) * 1000 +
+		  (now.tv_usec - start.tv_usec) / 1000;
+	double t = el >= ms ? 1.0 : (double)el / ms;
+	double e = 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t);	// ease out
+	int off = (int)(dir * W * e + (dir > 0 ? 0.5 : -0.5));
+	for (int i = 0; i < out.count(); ++i) out.item(i)->slideBy(-off);
+	for (int i = 0; i < in.count(); ++i)  in.item(i)->slideBy(dir * W - off);
+
+	// paint the tabs of the frames coming in
+	XEvent ev;
+	while (XCheckMaskEvent(m_display, ExposureMask, &ev))
+	    eventExposure(&ev.xexpose);
+	XSync(m_display, False);
+	if (t >= 1.0) break;
+	usleep(15000);
+    }
+
+    switchToDesktop(d);		// hides the old ones, the new are already up
+    for (int i = 0; i < out.count(); ++i) out.item(i)->slideBy(0);
+    XFlush(m_display);
 }
 
 
