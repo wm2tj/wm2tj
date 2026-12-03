@@ -844,14 +844,16 @@ static void buildRootLevel(MenuLevel &r, ClientList &clients, int nh,
 // goes away, then looked for again.
 
 static XIM s_im;
+static Window s_imOwner;	// the server's selection owner when s_im was opened
 
 static void imDestroyed(XIM, XPointer, XPointer)
 {
     s_im = 0;
 }
 
-// is the server named in XMODIFIERS (@im=fcitx) registered on the display?
-static Boolean imServerUp(Display *d)
+// the server named in XMODIFIERS (@im=fcitx): the window that owns its
+// selection, or None if it isn't registered on the display or is gone
+static Window imServerOwner(Display *d)
 {
     const char *mod = getenv("XMODIFIERS");
     const char *p = mod ? strstr(mod, "@im=") : 0;
@@ -863,31 +865,48 @@ static Boolean imServerUp(Display *d)
     }
 
     Atom servers = XInternAtom(d, "XIM_SERVERS", True);
-    if (servers == None) return False;
+    if (servers == None) return None;
     Atom type, *list = 0;
     int format;
     unsigned long count, after;
-    Boolean up = False;
+    Window owner = None;
     if (XGetWindowProperty(d, DefaultRootWindow(d), servers, 0, 1024, False,
 			   XA_ATOM, &type, &format, &count, &after,
 			   (unsigned char **)&list) == Success && list) {
-	for (unsigned long i = 0; i < count && !up; ++i) {
+	for (unsigned long i = 0; i < count; ++i) {
 	    char *name = XGetAtomName(d, list[i]);
-	    if (name) {
-		up = !strcmp(name, want);
-		XFree(name);
+	    Boolean match = name && !strcmp(name, want);
+	    if (name) XFree(name);
+	    if (match) {
+		owner = XGetSelectionOwner(d, list[i]);
+		break;
 	    }
 	}
 	XFree(list);
     }
-    return up;
+    return owner;
 }
 
 static XIC openMenuIC(Display *d, Window w)
 {
+    Window owner = imServerOwner(d);
+    if (s_im && owner != s_imOwner) {
+	// The server went away or was restarted (ibus restart) and the
+	// destroy callback never came (it needs its DestroyNotify to pass
+	// XFilterEvent; the main loop does that, this is the fallback).
+	// Asking the old server for an IC sends to a window that no longer
+	// exists and then waits for ever for the reply -- with the pointer
+	// and keyboard already grabbed for the menu, so the cursor moves but
+	// nothing else answers, and the menu is never drawn.  XCloseIM would
+	// wait the same way, so just drop it.  (A restarted server can get
+	// the old window id back, which is why the main loop's filter is
+	// the real fix.)
+	s_im = 0;
+    }
     if (!s_im) {
-	if (!imServerUp(d)) return 0;
+	if (owner == None) return 0;
 	if (!(s_im = XOpenIM(d, 0, 0, 0))) return 0;
+	s_imOwner = owner;
 	XIMCallback cb;
 	cb.client_data = 0;
 	cb.callback = imDestroyed;

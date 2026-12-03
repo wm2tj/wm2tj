@@ -1,3 +1,16 @@
+wm2tj (0.1.0~beta24) unstable; urgency=medium
+
+  * Opening the root menu after the input method had been restarted (an
+    "ibus restart", for one) could hang the window manager: the menu
+    stayed blank, the pointer moved but no click or key did anything,
+    and only a reboot got the session back.  wm2tj kept its connection
+    to the old input method server, never having been told it was gone,
+    and waited for ever for its reply with the pointer and keyboard
+    already grabbed for the menu.  It now notices the server going away
+    and connects to the new one.
+
+ -- tetsu <wm2tj@biz.kaie-net.com>  Thu, 03 Dec 2026 14:05:16 +0900
+
 wm2tj (0.1.0~beta23) unstable; urgency=medium
 
   * On a system that also has GNOME, installing wm2tj brought in no polkit
