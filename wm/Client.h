@@ -31,6 +31,7 @@ public:
     void setSticky(Boolean s) { m_sticky = s; }
     void hideForDesktop();
     void unhideForDesktop();
+    void slideBy(int dx) { m_border->moveTo(m_x + dx, m_y); }	// frame only
     void rename();
     void kill();
     void mapRaised();		// without activating
