@@ -409,11 +409,12 @@ static void glitterColour(double *c, const double *tint, double x, double y)
 }
 
 // The titanium tabs carry their colours on round the frame: the left
-// line beside the tab (and the frame behind it) runs from gold (or blue)
-// at the top to the far end at the bottom, and the line along the top,
+// line beside the tab runs from gold (or blue) at the top to the far end
+// at the bottom, and the line along the top,
 // the tab window's own strip past the tab, the same from the tab to the
 // right. Each is one row or column of pixels, tiled; made again only when
-// the window's size changes.
+// the window's size changes. The frame itself between those lines and
+// the client keeps frame_background.
 void Border::frameTexture(int w, int h)
 {
     if ((m_texture != TEXTURE_TITANIUM && m_texture != TEXTURE_TITANIUM_GOLD) ||
@@ -423,12 +424,12 @@ void Border::frameTexture(int w, int h)
     m_frameTexH = h;
 
     Display *d = display();
-    Window wins[3] = { m_parent, m_edge, m_tab };
-    int offs[3] = { 0, TAB_TOP_HEIGHT + 1, 0 };
-    for (int k = 0; k < 3; ++k) {
+    Window wins[2] = { m_edge, m_tab };
+    int offs[2] = { TAB_TOP_HEIGHT + 1, 0 };
+    for (int k = 0; k < 2; ++k) {
 	XWindowAttributes a;
-	if (!wins[k] || (k < 2 ? !down : !across) || !XGetWindowAttributes(d, wins[k], &a)) continue;
-	int iw = k == 2 ? w : 1, ih = k == 2 ? 1 : h, n = k == 2 ? w : h;
+	if (!wins[k] || (k == 0 ? !down : !across) || !XGetWindowAttributes(d, wins[k], &a)) continue;
+	int iw = k == 1 ? w : 1, ih = k == 1 ? 1 : h, n = k == 1 ? w : h;
 	XImage *img = XCreateImage(d, a.visual, a.depth, ZPixmap, 0, 0, iw, ih, 32, 0);
 	if (!img) continue;
 	img->data = (char *)malloc(img->bytes_per_line * ih);
@@ -438,7 +439,7 @@ void Border::frameTexture(int w, int h)
 	    double t = (double)(i + offs[k]) / (n - 1);
 	    titaniumColour(c, 0.55, t, m_texture == TEXTURE_TITANIUM ? titaniumBlue : titaniumGold,
 			   m_texture == TEXTURE_TITANIUM ? 4 : 2);
-	    XPutPixel(img, k == 2 ? i : 0, k == 2 ? 0 : i, packPixel(a.visual, c) | alpha);
+	    XPutPixel(img, k == 1 ? i : 0, k == 1 ? 0 : i, packPixel(a.visual, c) | alpha);
 	}
 	Pixmap p = XCreatePixmap(d, wins[k], iw, ih, a.depth);
 	GC gc = XCreateGC(d, p, 0, 0);
@@ -447,7 +448,7 @@ void Border::frameTexture(int w, int h)
 	XDestroyImage(img);
 	XSetWindowBackgroundPixmap(d, wins[k], p);
 	XFreePixmap(d, p);
-	if (k < 2) XClearWindow(d, wins[k]);
+	if (k == 0) XClearWindow(d, wins[k]);
 	else XClearArea(d, wins[k], 0, 0, 0, 0, True);	// the tab draws itself over it again
     }
 }
