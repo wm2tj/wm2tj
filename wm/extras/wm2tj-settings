@@ -135,10 +135,10 @@ THEMES = [
         button_background="#eaa08f", frame_background="black", borders="#3a120a",
         left_line="#c0442b", menu_background="#efe2de", menu_foreground="#3a120a",
         menu_borders="auto")),
-    # pure white with black text; the close button is a light grey to show on it
+    # pure white with black text, the close button white too
     ("white", N_("White"), dict(
         tab_gloss="none", tab_background="white", tab_foreground="black",
-        button_background="#d0d0d0", frame_background="black", borders="black",
+        button_background="white", frame_background="black", borders="black",
         left_line="white", menu_background="white", menu_foreground="black",
         menu_borders="auto")),
     ("wisteria", N_("Wisteria"), dict(
