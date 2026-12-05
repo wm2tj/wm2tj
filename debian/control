@@ -41,7 +41,9 @@ Description: minimal X11 window manager with vertical tabs, based on wm2
  display manager, the menu generator, the settings windows, wm2-swipe,
  which switches desktops with a three-finger touchpad swipe, and
  wm2-pinch, which zooms Chrome and other chosen applications with a
- two-finger pinch (Ctrl+wheel), as they ignore pinches on X11.
+ two-finger pinch (Ctrl+wheel), as they ignore pinches on X11, and
+ wm2-tappaste, which makes a touchpad's middle click (a three-finger
+ tap) paste the clipboard instead of the selected text.
 
 Package: wm2tj-bar
 Architecture: any

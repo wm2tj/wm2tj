@@ -10,6 +10,8 @@ usr/bin/wm2-swipe
 usr/share/man/man1/wm2-swipe.1
 usr/bin/wm2-pinch
 usr/share/man/man1/wm2-pinch.1
+usr/bin/wm2-tappaste
+usr/share/man/man1/wm2-tappaste.1
 usr/share/xsessions/wm2tj.desktop
 usr/share/wm2tj/wm2rc.sample
 usr/share/man/man1/wm2tj.1

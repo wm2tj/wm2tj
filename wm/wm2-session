@@ -56,6 +56,10 @@ if have wm2-pinch && ! { [ -n "$lig_conf" ] &&
 	grep -Eqs '^[[:space:]]*gesture:?[[:space:]]+pinch' "$lig_conf"; }
 then wm2-pinch &
 fi
+# a touchpad's middle click (three-finger tap) pastes the clipboard, not the
+# selected text (wm2-tappaste; tap_paste in ~/.wm2rc). A mouse's middle
+# button still pastes the selection.
+have wm2-tappaste && wm2-tappaste &
 # compositor: wm2tj draws ARGB tabs, which need one. picom's glx backend is
 # the smooth one on a real GPU, but with software OpenGL (llvmpipe: a virtual
 # machine, or no GPU driver) it leaves the menus and some windows unpainted

@@ -49,3 +49,7 @@ submenu_prefix "▶ "       # フォルダの頭の印 (mark before a folder nam
 #   Two-finger pinch zooms these applications (wm2-pinch sends Ctrl+wheel; changes apply at once)
 # pinch_apps "chrome chromium" # 対象の WM_CLASS (部分一致、空白区切り、none で無効)
 # pinch_step 1.12              # 1 段の拡大縮小に要る指の開き (倍率)。大きいほど鈍い
+
+# タッチパッドの中クリック (3 本指タップ) で貼るもの (wm2-tappaste。マウスの中ボタンは選択した文字のまま)
+#   What a touchpad middle click (three-finger tap) pastes; a mouse's middle button keeps pasting the selection
+# tap_paste clipboard          # clipboard＝Ctrl+C でコピーした内容、primary＝選択した文字 (X11 の従来どおり)

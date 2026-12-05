@@ -33,6 +33,7 @@ use it every day on a modern laptop:
 - No polling while moving windows
 - Three-finger touchpad swipe between desktops (`wm2-swipe`, XInput 2.4; no root or `input` group needed)
 - Two-finger pinch zooms Chrome, which ignores touchpad pinches on X11 (`wm2-pinch` sends Ctrl+wheel; other applications with `pinch_apps` in `~/.wm2rc`)
+- A three-finger tap (the touchpad's middle click) pastes what Ctrl+C copied, not the selected text (`wm2-tappaste`; a mouse's middle button still pastes the selection; `tap_paste primary` in `~/.wm2rc` for the X11 way)
 - Drag a window against the outer left or right edge to take it to the next desktop, sliding over (the edge between two monitors is left alone)
 - Several monitors (XRandR): a window maximises or goes fullscreen on its own monitor, new windows open on the monitor the pointer is on, and the menu stays on one monitor. Monitors added or removed while running are followed
 
@@ -67,7 +68,7 @@ manager.
 | Directory | Contents |
 |---|---|
 | `wm/` | wm2tj, the window manager (C++). `wm/README` is the original wm2 README; `wm/README-ja.txt` describes the changes (Japanese) |
-| `wm/extras/` | menu generator, settings GUIs, `session-logout`, `power-dialog`, wallpaper, `wm2-swipe`, `wm2-pinch`, systemd units. See `wm/extras/README-ja.txt` |
+| `wm/extras/` | menu generator, settings GUIs, `session-logout`, `power-dialog`, wallpaper, `wm2-swipe`, `wm2-pinch`, `wm2-tappaste`, systemd units. See `wm/extras/README-ja.txt` |
 | `bar/` | wm2tj-bar, the top bar (C). `bar/README.md` (English) / `bar/README.ja.md` (Japanese) |
 
 ## Building
