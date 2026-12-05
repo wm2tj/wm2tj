@@ -47,6 +47,8 @@ DEFAULTS = {
     "tab_gloss": "#2a7de1",
     "tab_gloss_shade": "auto",   # auto = the built-in deep blue
     "tab_background": "gray80",
+    "tab_texture": "none",       # marble, titanium, titanium_gold, glitter (flat tab only)
+    "tab_texture_colour": "#25272b",
     "tab_foreground": "white",
     "button_background": "#1a4f9c",
     "frame_background": "black",
@@ -65,7 +67,7 @@ DEFAULTS = {
 # tab.  A theme is not stored as such: the page shows the theme whose
 # colours match, else "Custom".  tab_gloss_shade (the deep side of a glossy
 # tab) is "auto" unless the theme says otherwise; a flat theme leaves it.
-THEME_KEYS = ("tab_gloss", "tab_foreground", "button_background", "frame_background",
+THEME_KEYS = ("tab_gloss", "tab_texture", "tab_foreground", "button_background", "frame_background",
               "borders", "left_line", "menu_background", "menu_foreground", "menu_borders")
 N_ = lambda s: s     # marked for translation, translated when shown
 THEMES = [
@@ -83,22 +85,6 @@ THEMES = [
         tab_gloss="#4a4f58", tab_foreground="#f2f2f2", button_background="#1f2226",
         frame_background="black", borders="black", left_line="auto",
         menu_background="#2b2e33", menu_foreground="#e6e6e6", menu_borders="#5a606a")),
-    ("indigo", N_("Indigo"), dict(
-        tab_gloss="#1d5a8a", tab_foreground="white", button_background="#0f3352",
-        frame_background="black", borders="black", left_line="auto",
-        menu_background="#dde3ea", menu_foreground="#14202c", menu_borders="auto")),
-    ("matcha", N_("Matcha"), dict(
-        tab_gloss="#5f8a46", tab_foreground="white", button_background="#3a5a2a",
-        frame_background="black", borders="#1e2a18", left_line="auto",
-        menu_background="#e3e8da", menu_foreground="#1e2a18", menu_borders="auto")),
-    ("crimson", N_("Crimson"), dict(
-        tab_gloss="#a3343f", tab_foreground="white", button_background="#681c25",
-        frame_background="black", borders="#2a0d11", left_line="auto",
-        menu_background="#ebe1df", menu_foreground="#2a1215", menu_borders="auto")),
-    ("copper", N_("Copper"), dict(
-        tab_gloss="#b4703c", tab_foreground="white", button_background="#6e3f1d",
-        frame_background="black", borders="#2a1a0e", left_line="auto",
-        menu_background="#ebe3da", menu_foreground="#2a1a0e", menu_borders="auto")),
     ("purple", N_("Purple"), dict(
         tab_gloss="#7a4cb0", tab_foreground="white", button_background="#4a2a75",
         frame_background="black", borders="#1e1430", left_line="auto",
@@ -125,36 +111,47 @@ THEMES = [
         button_background="#7d93b5", frame_background="black", borders="black",
         left_line="#223a5e", menu_background="#dfe5ee", menu_foreground="#14202c",
         menu_borders="auto")),
-    ("teal", N_("Teal"), dict(
-        tab_gloss="none", tab_background="#2a7470", tab_foreground="white",
-        button_background="#8fc2be", frame_background="black", borders="#10302e",
-        left_line="#2a7470", menu_background="#dbe9e7", menu_foreground="#10302e",
-        menu_borders="auto")),
-    ("vermilion", N_("Vermilion"), dict(
-        tab_gloss="none", tab_background="#c0442b", tab_foreground="white",
-        button_background="#eaa08f", frame_background="black", borders="#3a120a",
-        left_line="#c0442b", menu_background="#efe2de", menu_foreground="#3a120a",
-        menu_borders="auto")),
     # pure white with black text, the close button white too
     ("white", N_("White"), dict(
         tab_gloss="none", tab_background="white", tab_foreground="black",
         button_background="white", frame_background="black", borders="black",
         left_line="white", menu_background="white", menu_foreground="black",
         menu_borders="auto")),
-    ("wisteria", N_("Wisteria"), dict(
-        tab_gloss="none", tab_background="#6c5a9c", tab_foreground="white",
-        button_background="#b3a6d6", frame_background="black", borders="#1f1830",
-        left_line="#6c5a9c", menu_background="#e4e0ee", menu_foreground="#1f1830",
-        menu_borders="auto")),
     ("yellow_solid", N_("Yellow"), dict(
         tab_gloss="none", tab_background="#ffcb00", tab_foreground="black",
         button_background="#fff0a8", frame_background="black", borders="black",
         left_line="#ffcb00", menu_background="#ece6d0", menu_foreground="#2a2200",
         menu_borders="auto")),
+    # patterned: white marble with grey veins, drawn by wm2tj (tab_texture)
+    ("marble", N_("Marble"), dict(
+        tab_gloss="none", tab_background="white", tab_texture="marble",
+        tab_texture_colour="#25272b", tab_foreground="black",
+        button_background="white", frame_background="black", borders="black",
+        left_line="white", menu_background="white", menu_foreground="black",
+        menu_borders="auto")),
+    # heat-tinted titanium: blue to purple and back, shaded like metal
+    ("titanium", N_("Titanium"), dict(
+        tab_gloss="none", tab_background="#2f4fae", tab_texture="titanium",
+        tab_foreground="white", button_background="#1c2f6e",
+        frame_background="black", borders="black", left_line="#2f4fae",
+        menu_background="#e0e3ee", menu_foreground="#14202c", menu_borders="auto")),
+    # burnt titanium: gold through purple to blue
+    ("titanium_gold", N_("Gold titanium"), dict(
+        tab_gloss="none", tab_background="#dcb24c", tab_texture="titanium_gold",
+        tab_foreground="white", button_background="#8a4a8e",
+        frame_background="black", borders="black", left_line="#dcb24c",
+        menu_background="#ece6dc", menu_foreground="#2a1a2e", menu_borders="auto")),
+    # silver glitter: grey flakes, a few catching the light
+    ("glitter", N_("Glitter"), dict(
+        tab_gloss="none", tab_background="white", tab_texture="glitter",
+        tab_foreground="black", button_background="white",
+        frame_background="black", borders="black", left_line="#c0c0c0",
+        menu_background="white", menu_foreground="black", menu_borders="auto")),
 ]
 for _name, _title, _colours in THEMES:
     if _colours["tab_gloss"] != "none":
         _colours.setdefault("tab_gloss_shade", "auto")
+    _colours.setdefault("tab_texture", "none")
 
 
 # ---- reading and writing ~/.wm2rc ----------------------------------------------
@@ -327,6 +324,79 @@ def gloss_colour(base, s, t, shade="auto"):
     return c
 
 
+def _marble_hash(ix, iy, seed):
+    n = (ix * 374761393 + iy * 668265263 + seed * 1442695041) & 0xffffffff
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xffffffff
+    return ((n ^ (n >> 16)) & 0xffff) / 65535.0
+
+
+def _marble_noise(x, y, seed):
+    ix, iy = math.floor(x), math.floor(y)
+    fx, fy = x - ix, y - iy
+    sx, sy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b = _marble_hash(ix, iy, seed), _marble_hash(ix + 1, iy, seed)
+    c, d = _marble_hash(ix, iy + 1, seed), _marble_hash(ix + 1, iy + 1, seed)
+    top, bottom = a + (b - a) * sx, c + (d - c) * sx
+    return top + (bottom - top) * sy
+
+
+def _marble_fbm(x, y, seed):
+    s, a, f = 0.0, 0.5, 1.0
+    for i in range(5):
+        s += a * _marble_noise(x * f, y * f, seed + i)
+        f *= 2
+        a *= 0.5
+    return s
+
+
+def marble_colour(stone, vein, x, y):
+    """marbleColour in wm2tj's Border.C: x, y in pixels."""
+    u, v = x / 22, y / 22
+    w = math.sin(u * 0.6 + v + 1.6 * _marble_fbm(u, v, 7) * 2 * math.pi)
+    k = (1 - abs(w)) ** 9
+    w2 = math.sin((u * 0.3 - v * 0.7) * 0.6 + 1.6 * _marble_fbm(u + 3, v + 5, 11) * 2 * math.pi)
+    k2 = 0.5 * (1 - abs(w2)) ** 14.4
+    cloud = (_marble_fbm(u * 0.5, v * 0.5, 23) - 0.5) * 0.10
+    m = min(1.0, max(k, k2))
+    return [min(1.0, stone[i] * (1 + cloud)) * (1 - m) + vein[i] * m for i in range(3)]
+
+
+TITANIUM = ((0x2f, 0x4f, 0xae), (0x5a, 0x3c, 0x9a), (0x8a, 0x3a, 0x8a),
+            (0x3a, 0x5a, 0xb8), (0x2c, 0x7a, 0xc0))
+TITANIUM_GOLD = ((0xdc, 0xb2, 0x4c), (0x8a, 0x4a, 0x8e), (0x2f, 0x5b, 0xb8))
+
+
+def titanium_colour(s, t, stops=TITANIUM):
+    """titaniumColour in wm2tj's Border.C: s across the tab, t along it."""
+    n = len(stops) - 1
+    t = min(1.0, max(0.0, t))
+    i = min(int(t * n), n - 1)
+    f = t * n - i
+    f = f * f * (3 - 2 * f)
+    c = [(stops[i][k] + (stops[i + 1][k] - stops[i][k]) * f) / 255 for k in range(3)]
+    c = _mix(c, 0, 0, 0, 0.45 * (1 - s) ** 1.6)
+    g = (s - 0.70) / 0.11
+    c = _mix(c, 1, 1, 1, 0.55 * math.exp(-g * g))
+    return _mix(c, 1, 1, 1, 0.20 * s * s)
+
+
+def glitter_colour(tint, x, y, size=4.2):
+    """glitterColour in wm2tj's Border.C: x, y in pixels."""
+    u, v = x / size, y / size
+    ix, iy = math.floor(u), math.floor(v)
+    best, cell = 9, (ix, iy)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            cx, cy = ix + dx, iy + dy
+            d = (cx + _marble_hash(cx, cy, 1) - u) ** 2 + (cy + _marble_hash(cx, cy, 2) - v) ** 2
+            if d < best:
+                best, cell = d, (cx, cy)
+    g = 0.55 + 0.40 * _marble_hash(cell[0], cell[1], 3)
+    if _marble_hash(cell[0], cell[1], 4) > 0.88:
+        g = 1.0
+    return [g * tint[k] for k in range(3)]
+
+
 def theme_preview(colours, w=84, h=56):
     """A GdkPixbuf of a window in these colours (no cairo needed)."""
     rgb = lambda name: (lambda r: (r.red, r.green, r.blue))(to_rgba(name))
@@ -337,6 +407,16 @@ def theme_preview(colours, w=84, h=56):
     sh = colours.get("tab_gloss_shade", "auto")
     shade = "auto" if sh == "auto" else None if sh == "none" else rgb(sh)
     tab = (lambda s, t: base) if flat else (lambda s, t: gloss_colour(base, s, t, shade))
+    if flat and colours.get("tab_texture") == "marble":
+        vein = rgb(colours.get("tab_texture_colour", DEFAULTS["tab_texture_colour"]))
+        # twice the pixels of the small picture, so that veins show
+        tab = lambda s, t: marble_colour(base, vein, 40 + s * 22, 10 + t * 92)
+    elif flat and colours.get("tab_texture") == "titanium":
+        tab = titanium_colour
+    elif flat and colours.get("tab_texture") == "titanium_gold":
+        tab = lambda s, t: titanium_colour(s, t, TITANIUM_GOLD)
+    elif flat and colours.get("tab_texture") == "glitter":
+        tab = lambda s, t: glitter_colour(base, s * 11, t * 45, 2.1)   # flakes at half size
     bd = None if colours["borders"] == "none" else rgb(colours["borders"])
     TW, TX, TY, TL = 12, 5, 5, h - 10         # the tab
     FX, FY, FW, FH = TX + TW, TY, w - TX - TW - 5, h - 16   # the frame
@@ -358,9 +438,13 @@ def theme_preview(colours, w=84, h=56):
         for x in range(FX + 4, FX + FW - 3):
             pix[y][x] = (1, 1, 1)
     btn = rgb(colours["button_background"])               # the close button
+    patterned = flat and colours.get("tab_texture", "none") != "none"
     for y in range(TY + 2, TY + 8):
         for x in range(TX + 3, TX + 9):
-            pix[y][x] = btn
+            if not patterned:
+                pix[y][x] = btn
+            elif x in (TX + 3, TX + 8) or y in (TY + 2, TY + 7):
+                pix[y][x] = (0, 0, 0)     # the pattern shows through, in an outline
     if bd:
         for x in range(TX, FX + FW):
             pix[TY][x] = bd
@@ -643,7 +727,9 @@ class SettingsWindow(Gtk.Window):
         self.theme_custom = Gtk.RadioButton()   # active when no theme matches; not shown
         self.theme_buttons = {}
         flows = {}
-        for solid, label in ((False, _("Glossy")), (True, _("Solid"))):
+        for solid, label in ((False, _("Glossy")), (True, _("Solid")),
+                             # TRANSLATORS: themes with a pattern on the tab (marble)
+                             ("texture", _("Patterned"))):
             sub = Gtk.Label(label=label, xalign=0)
             sub.get_style_context().add_class("dim-label")
             page.pack_start(sub, False, False, 0)
@@ -653,7 +739,8 @@ class SettingsWindow(Gtk.Window):
                                        column_spacing=6, row_spacing=6)
             page.pack_start(flows[solid], False, False, 0)
         for name, title, colours in THEMES:
-            flow = flows[colours["tab_gloss"] == "none"]
+            flow = flows["texture" if colours["tab_texture"] != "none"
+                         else colours["tab_gloss"] == "none"]
             b = Gtk.RadioButton.new_from_widget(self.theme_custom)
             b.set_mode(False)                   # a toggle button, no round indicator
             b.set_relief(Gtk.ReliefStyle.NONE)
@@ -708,6 +795,20 @@ class SettingsWindow(Gtk.Window):
         add(_("Gloss shade"), shade)
         self.flat_color = ColorField(DEFAULTS["tab_background"])
         add(_("Flat colour"), self.flat_color, "tab_background")
+        tex = Gtk.Box(spacing=12)
+        self.texture = Gtk.ComboBoxText()
+        for tid, label in (("none", _("None")), ("marble", _("Marble")),
+                           ("titanium", _("Titanium")),
+                           ("titanium_gold", _("Gold titanium")), ("glitter", _("Glitter"))):
+            self.texture.append(tid, label)
+        self.texture.set_active_id("none")
+        self.texture.connect("changed", lambda *a: (self.update_sensitive(), self.sync_theme()))
+        self.vein_color = ColorField(DEFAULTS["tab_texture_colour"])
+        self.vein_color.set_tooltip_text(_("Colour of the veins"))
+        tex.pack_start(self.texture, False, False, 0)
+        tex.pack_start(self.vein_color, False, False, 0)
+        # TRANSLATORS: a pattern drawn over the flat colour of the tab
+        add(_("Pattern"), tex)
         add(_("Text colour"), ColorField(DEFAULTS["tab_foreground"]), "tab_foreground")
         add(_("Close button"), ColorField(DEFAULTS["button_background"]), "button_background")
 
@@ -766,6 +867,9 @@ class SettingsWindow(Gtk.Window):
         self.syncing = True
         flat = colours["tab_gloss"] == "none"
         self.gloss_off.set_active(flat)
+        self.texture.set_active_id(colours["tab_texture"])
+        if "tab_texture_colour" in colours:
+            self.vein_color.set_text(colours["tab_texture_colour"])
         if flat:
             self.flat_color.set_text(colours["tab_background"])
         else:
@@ -797,7 +901,8 @@ class SettingsWindow(Gtk.Window):
         for name, _title, colours in THEMES:
             # a glossy theme leaves tab_background as it is, a flat one tab_gloss_shade
             if all(same_colour(vals[k], colours[k])
-                   for k in THEME_KEYS + ("tab_background", "tab_gloss_shade")
+                   for k in THEME_KEYS + ("tab_background", "tab_gloss_shade",
+                                          "tab_texture_colour")
                    if k in colours):
                 return name
         return None
@@ -902,6 +1007,8 @@ class SettingsWindow(Gtk.Window):
             w.set_sensitive(not off)
         self.shade_color.set_sensitive(not off and self.shade_custom.get_active())
         self.flat_color.set_sensitive(off)
+        self.texture.set_sensitive(off)
+        self.vein_color.set_sensitive(off and self.texture.get_active_id() == "marble")
         self.bd_color.set_sensitive(not self.bd_none.get_active())
         self.left_color.set_sensitive(self.left_custom.get_active())
         self.mb_color.set_sensitive(not self.mb_auto.get_active())
@@ -927,6 +1034,11 @@ class SettingsWindow(Gtk.Window):
         else:
             self.shade_custom.set_active(True)
             self.shade_color.set_text(sh)
+        for key in ("tab_texture", "tab_texture_colour"):
+            self.loaded[key] = self.value(key)
+        if not self.texture.set_active_id(self.loaded["tab_texture"]):
+            self.texture.set_active_id("none")
+        self.vein_color.set_text(self.loaded["tab_texture_colour"])
         bd = self.value("borders")
         self.loaded["borders"] = bd
         self.bd_none.set_active(bd == "none")
@@ -954,6 +1066,8 @@ class SettingsWindow(Gtk.Window):
         vals = {key: w.get_text() for key, w in self.fields.items()}
         vals["tab_gloss"] = "none" if self.gloss_off.get_active() else self.gloss_color.get_text()
         vals["borders"] = "none" if self.bd_none.get_active() else self.bd_color.get_text()
+        vals["tab_texture"] = self.texture.get_active_id() or "none"
+        vals["tab_texture_colour"] = self.vein_color.get_text()
         if self.shade_auto.get_active():
             vals["tab_gloss_shade"] = "auto"
         elif self.shade_none.get_active():
