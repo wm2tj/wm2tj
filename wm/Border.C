@@ -26,6 +26,9 @@ unsigned long Border::m_edgePixel;
 double Border::m_glossBase[3], Border::m_glossFg[3];
 int Border::m_glossShade = 1;
 double Border::m_glossShadeTo[3];
+int Border::m_texture = 0;
+enum { TEXTURE_NONE, TEXTURE_MARBLE, TEXTURE_TITANIUM, TEXTURE_GLITTER, TEXTURE_TITANIUM_GOLD };
+double Border::m_vein[3];
 unsigned long Border::m_glossStripPixel;
 
 static int borderCounter = 0;
@@ -160,6 +163,43 @@ void Border::initStatics(WindowManager *wm)
 	double c[3];
 	glossColour(c, m_tabWidth / 2, 1, m_tabWidth + 2, 300);
 	m_glossStripPixel = packPixel(vis, c);
+    } else if (CONFIG_TAB_TEXTURE &&
+	       (m_texture = !strcasecmp(CONFIG_TAB_TEXTURE, "marble") ? TEXTURE_MARBLE :
+		!strcasecmp(CONFIG_TAB_TEXTURE, "titanium") ? TEXTURE_TITANIUM :
+		!strcasecmp(CONFIG_TAB_TEXTURE, "glitter") ? TEXTURE_GLITTER :
+		!strcasecmp(CONFIG_TAB_TEXTURE, "titanium_gold") ? TEXTURE_TITANIUM_GOLD :
+		TEXTURE_NONE) != TEXTURE_NONE &&
+	       vis->c_class == TrueColor &&
+	       XParseColor(wm->display(), cmap, CONFIG_TAB_BACKGROUND, &b) &&
+	       XParseColor(wm->display(), cmap, CONFIG_TAB_FOREGROUND, &f)) {
+	// a flat tab with a pattern (veined stone, heat-tinted titanium,
+	// glitter): drawn through the glossy tab's pixmap, with the
+	// pattern in place of the gloss
+	XColor v;
+	if (!CONFIG_TAB_TEXTURE_COLOUR ||
+	    !XParseColor(wm->display(), cmap, CONFIG_TAB_TEXTURE_COLOUR, &v)) {
+	    v.red = 0x2500; v.green = 0x2700; v.blue = 0x2b00;
+	}
+	m_gloss = 1;
+	m_glossBase[0] = b.red / 65535.0;
+	m_glossBase[1] = b.green / 65535.0;
+	m_glossBase[2] = b.blue / 65535.0;
+	m_glossFg[0] = f.red / 65535.0;
+	m_glossFg[1] = f.green / 65535.0;
+	m_glossFg[2] = f.blue / 65535.0;
+	m_vein[0] = v.red / 65535.0;
+	m_vein[1] = v.green / 65535.0;
+	m_vein[2] = v.blue / 65535.0;
+	m_glossStripPixel = m_backgroundPixel;
+	if (m_texture == TEXTURE_TITANIUM) {	// the strip in the deep blue
+	    double c[3] = { 0x2f / 255.0, 0x4f / 255.0, 0xae / 255.0 };
+	    m_glossStripPixel = packPixel(vis, c);
+	} else if (m_texture == TEXTURE_TITANIUM_GOLD) {	// in the gold
+	    double c[3] = { 0xdc / 255.0, 0xb2 / 255.0, 0x4c / 255.0 };
+	    m_glossStripPixel = packPixel(vis, c);
+	}
+    } else {
+	m_texture = TEXTURE_NONE;
     }
 
     // left_line: "auto" follows the strip along the top of the tab
@@ -193,6 +233,11 @@ Border::Border(Client *const c, Window child) :
     m_glossPixmap(None), m_glossPixH(0)
 {
     m_parent = root();
+
+    // each tab of marble a different piece of the stone
+    unsigned long h = (unsigned long)child * 2654435761UL;
+    m_marbleX = (int)((h >> 8) % 997);
+    m_marbleY = (int)((h >> 20) % 991);
 
     initStatics(windowManager());
 
@@ -259,6 +304,130 @@ static void mix(double *c, double tr, double tg, double tb, double t)
     c[0] += (tr - c[0]) * t;
     c[1] += (tg - c[1]) * t;
     c[2] += (tb - c[2]) * t;
+}
+
+// Marble (tab_texture marble): white stone with grey veins, from value
+// noise. Computed once per tab into its pixmap, like the gloss.
+static double marbleHash(int ix, int iy, int seed)
+{
+    unsigned int n = (unsigned int)ix * 374761393u + (unsigned int)iy * 668265263u +
+	(unsigned int)seed * 1442695041u;
+    n = (n ^ (n >> 13)) * 1274126177u;
+    return ((n ^ (n >> 16)) & 0xffff) / 65535.0;
+}
+
+static double marbleNoise(double x, double y, int seed)
+{
+    int ix = (int)floor(x), iy = (int)floor(y);
+    double fx = x - ix, fy = y - iy;
+    double sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    double a = marbleHash(ix, iy, seed), b = marbleHash(ix + 1, iy, seed);
+    double c = marbleHash(ix, iy + 1, seed), d = marbleHash(ix + 1, iy + 1, seed);
+    double top = a + (b - a) * sx, bottom = c + (d - c) * sx;
+    return top + (bottom - top) * sy;
+}
+
+static double marbleFbm(double x, double y, int seed)
+{
+    double s = 0, a = 0.5, f = 1;
+    for (int i = 0; i < 5; ++i) {
+	s += a * marbleNoise(x * f, y * f, seed + i);
+	f *= 2;
+	a *= 0.5;
+    }
+    return s;
+}
+
+static void marbleColour(double *c, const double *stone, const double *vein,
+			 double x, double y)
+{
+    double u = x / 22, v = y / 22;
+    double w = sin(u * 0.6 + v + 1.6 * marbleFbm(u, v, 7) * 2 * M_PI);
+    double k = pow(1 - fabs(w), 9);				// the main veins
+    double w2 = sin((u * 0.3 - v * 0.7) * 0.6 + 1.6 * marbleFbm(u + 3, v + 5, 11) * 2 * M_PI);
+    double k2 = 0.5 * pow(1 - fabs(w2), 14.4);			// fainter ones across
+    double cloud = (marbleFbm(u * 0.5, v * 0.5, 23) - 0.5) * 0.10;
+    double m = k > k2 ? k : k2;
+    if (m > 1) m = 1;
+    for (int i = 0; i < 3; ++i) {
+	double s = stone[i] * (1 + cloud);
+	if (s > 1) s = 1;
+	c[i] = s * (1 - m) + vein[i] * m;
+    }
+}
+
+// Heat-tinted titanium, shaded across the tab like brushed metal.
+// tab_texture titanium: blue to purple and back along the tab;
+// titanium_gold: gold through purple to blue
+static const double titaniumBlue[][3] = {
+    { 0x2f / 255.0, 0x4f / 255.0, 0xae / 255.0 },
+    { 0x5a / 255.0, 0x3c / 255.0, 0x9a / 255.0 },
+    { 0x8a / 255.0, 0x3a / 255.0, 0x8a / 255.0 },
+    { 0x3a / 255.0, 0x5a / 255.0, 0xb8 / 255.0 },
+    { 0x2c / 255.0, 0x7a / 255.0, 0xc0 / 255.0 },
+};
+static const double titaniumGold[][3] = {
+    { 0xdc / 255.0, 0xb2 / 255.0, 0x4c / 255.0 },
+    { 0x8a / 255.0, 0x4a / 255.0, 0x8e / 255.0 },
+    { 0x2f / 255.0, 0x5b / 255.0, 0xb8 / 255.0 },
+};
+
+static void titaniumColour(double *c, double s, double t,
+			   const double (*stops)[3], int n)	// n: stops - 1
+{
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    int i = (int)(t * n);
+    if (i >= n) i = n - 1;
+    double f = t * n - i;
+    f = f * f * (3 - 2 * f);
+    for (int k = 0; k < 3; ++k) c[k] = stops[i][k] + (stops[i + 1][k] - stops[i][k]) * f;
+    mix(c, 0, 0, 0, 0.45 * pow(1 - s, 1.6));		// the deep left side
+    double g = (s - 0.70) / 0.11;
+    mix(c, 1, 1, 1, 0.55 * exp(-g * g));		// the streak
+    mix(c, 1, 1, 1, 0.20 * s * s);
+}
+
+// Glitter (tab_texture glitter): small flakes of grey in tab_background,
+// a few of them catching the light. Each pixel takes the flake whose
+// jittered centre is nearest (cells of a few pixels).
+#define GLITTER_SIZE 4.2
+static void glitterColour(double *c, const double *tint, double x, double y)
+{
+    double u = x / GLITTER_SIZE, v = y / GLITTER_SIZE;
+    int ix = (int)floor(u), iy = (int)floor(v), bx = ix, by = iy;
+    double best = 9;
+    for (int dy = -1; dy <= 1; ++dy)
+	for (int dx = -1; dx <= 1; ++dx) {
+	    int cx = ix + dx, cy = iy + dy;
+	    double px = cx + marbleHash(cx, cy, 1) - u, py = cy + marbleHash(cx, cy, 2) - v;
+	    double d = px * px + py * py;
+	    if (d < best) { best = d; bx = cx; by = cy; }
+	}
+    double g = 0.55 + 0.40 * marbleHash(bx, by, 3);
+    if (marbleHash(bx, by, 4) > 0.88) g = 1;
+    for (int k = 0; k < 3; ++k) c[k] = g * tint[k];
+}
+
+void Border::tabColour(double *c, int x, int y, int w, int h)
+{
+    switch (m_texture) {
+    case TEXTURE_MARBLE:
+	marbleColour(c, m_glossBase, m_vein, x + m_marbleX, y + m_marbleY);
+	break;
+    case TEXTURE_TITANIUM:
+	titaniumColour(c, (double)x / (w > 1 ? w - 1 : 1), (double)y / (h > 1 ? h - 1 : 1),
+		       titaniumBlue, 4);
+	break;
+    case TEXTURE_TITANIUM_GOLD:
+	titaniumColour(c, (double)x / (w > 1 ? w - 1 : 1), (double)y / (h > 1 ? h - 1 : 1),
+		       titaniumGold, 2);
+	break;
+    case TEXTURE_GLITTER:
+	glitterColour(c, m_glossBase, x + m_marbleX, y + m_marbleY);
+	break;
+    default:
+	glossColour(c, x, y, w, h);
+    }
 }
 
 void Border::glossColour(double *c, int x, int y, int w, int h)
@@ -367,8 +536,12 @@ void Border::drawGlossTab()
 	for (int y = 0; y < th; ++y) {
 	    for (int x = 0; x < tw; ++x) {
 		double c[3];
-		glossColour(c, x, y, tw, th);
-		mix(c, 0, 0, 0.12, 0.6 * LABEL_A(x - 1, y - 1));	// shadow
+		tabColour(c, x, y, tw, th);
+		// no shadow on a flat tab's label, but titanium is
+		// metal with a light title, as a glossy tab
+		if (!m_texture || m_texture == TEXTURE_TITANIUM ||
+		    m_texture == TEXTURE_TITANIUM_GOLD)
+		    mix(c, 0, 0, 0.12, 0.6 * LABEL_A(x - 1, y - 1));	// shadow
 		mix(c, m_glossFg[0], m_glossFg[1], m_glossFg[2], LABEL_A(x, y));
 		XPutPixel(img, x, y, packPixel(vis, c));
 	    }
@@ -378,6 +551,20 @@ void Border::drawGlossTab()
 
 	m_glossPixmap = XCreatePixmap(d, m_tab, tw, th, depth);
 	XPutImage(d, m_glossPixmap, m_drawGC, img, 0, 0, 0, 0, tw, th);
+
+	// a patterned tab: the close button shows the piece of the
+	// pattern it covers, as if cut out of the tab
+	if (m_texture && m_button) {
+	    int bs = m_tabWidth - TAB_TOP_HEIGHT * 2 - 4;
+	    int bo = TAB_TOP_HEIGHT + 2 + 1;	// its place on the tab, inside its border
+	    if (bs > 0 && bo + bs <= tw && bo + bs <= th) {
+		Pixmap bp = XCreatePixmap(d, m_button, bs, bs, depth);
+		XCopyArea(d, m_glossPixmap, bp, m_drawGC, bo, bo, bs, bs, 0, 0);
+		XSetWindowBackgroundPixmap(d, m_button, bp);
+		XFreePixmap(d, bp);
+		XClearWindow(d, m_button);
+	    }
+	}
 	XDestroyImage(img);
 	m_glossPixH = th;
     }

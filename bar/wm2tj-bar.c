@@ -104,6 +104,8 @@ static struct {
     char gloss[64];		/* "none": flat background */
     char glossShade[64];	/* deep side of the gloss: auto, none or a colour */
     char background[64];	/* used when gloss is none */
+    char texture[16];		/* tab_texture: none, marble (on the flat background) */
+    char textureColour[64];	/* the marble's veins */
     char foreground[64];
     char clockFormat[64];
     char lockCmd[512];
@@ -152,6 +154,7 @@ static void setStr(char *dst, size_t n, const char *src)
     snprintf(dst, n, "%s", src);
 }
 #define SET(f, v) setStr(cfg.f, sizeof(cfg.f), v)
+static int foregroundGiven;	/* tab_foreground / foreground set in a file */
 
 /* "key value  # comment" or 'key "value with #"', the ~/.wm2rc syntax */
 static int splitLine(char *line, char **key, char **val)
@@ -192,7 +195,9 @@ static void readWm2rc(void)
 	else if (!strcmp(k, "tab_gloss"))      SET(gloss, v);
 	else if (!strcmp(k, "tab_gloss_shade")) SET(glossShade, v);
 	else if (!strcmp(k, "tab_background")) SET(background, v);
-	else if (!strcmp(k, "tab_foreground")) SET(foreground, v);
+	else if (!strcmp(k, "tab_texture"))    SET(texture, v);
+	else if (!strcmp(k, "tab_texture_colour")) SET(textureColour, v);
+	else if (!strcmp(k, "tab_foreground")) { SET(foreground, v); foregroundGiven = 1; }
 	else if (!strcmp(k, "borders"))        SET(borders, v);
 	else if (!strcmp(k, "button_background")) SET(buttonBackground, v);
     }
@@ -214,7 +219,7 @@ static void readConfig(void)
 	else if (!strcmp(k, "gloss"))            SET(gloss, v);
 	else if (!strcmp(k, "gloss_shade"))      SET(glossShade, v);
 	else if (!strcmp(k, "background"))       SET(background, v);
-	else if (!strcmp(k, "foreground"))       SET(foreground, v);
+	else if (!strcmp(k, "foreground"))       { SET(foreground, v); foregroundGiven = 1; }
 	else if (!strcmp(k, "tab_length"))       cfg.tabLength = atoi(v);
 	else if (!strcmp(k, "borders"))          SET(borders, v);
 	else if (!strcmp(k, "button_background")) SET(buttonBackground, v);
@@ -278,7 +283,10 @@ static void loadConfig(void)
     SET(gloss, "#2a7de1");
     SET(glossShade, "auto");
     SET(background, "gray80");
+    SET(texture, "none");
+    SET(textureColour, "#25272b");
     SET(foreground, "white");
+    foregroundGiven = 0;
     SET(clockFormat, "%H:%M");
     SET(clockCmd, "");		/* "": the first calendar found (openClock) */
     SET(lockCmd, "xsecurelock");
@@ -1993,13 +2001,138 @@ static int taskH(void)    { return barH - 6; }
 static int notchLo(void)  { return 3; }
 static int notchHi(void)  { return barH - 4; }
 
+/* Marble (tab_texture marble), as Border.C in wm2tj: white stone with
+   grey veins from value noise */
+static double marbleHash(int ix, int iy, int seed)
+{
+    unsigned int n = (unsigned int)ix * 374761393u + (unsigned int)iy * 668265263u +
+	(unsigned int)seed * 1442695041u;
+    n = (n ^ (n >> 13)) * 1274126177u;
+    return ((n ^ (n >> 16)) & 0xffff) / 65535.0;
+}
+
+static double marbleNoise(double x, double y, int seed)
+{
+    int ix = (int)floor(x), iy = (int)floor(y);
+    double fx = x - ix, fy = y - iy;
+    double sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    double a = marbleHash(ix, iy, seed), b = marbleHash(ix + 1, iy, seed);
+    double c = marbleHash(ix, iy + 1, seed), d = marbleHash(ix + 1, iy + 1, seed);
+    double top = a + (b - a) * sx, bottom = c + (d - c) * sx;
+    return top + (bottom - top) * sy;
+}
+
+static double marbleFbm(double x, double y, int seed)
+{
+    double s = 0, a = 0.5, f = 1;
+    int i;
+    for (i = 0; i < 5; ++i) {
+	s += a * marbleNoise(x * f, y * f, seed + i);
+	f *= 2;
+	a *= 0.5;
+    }
+    return s;
+}
+
+static void marbleColour(double *c, const double *stone, const double *vein,
+			 double x, double y)
+{
+    double u = x / 22, v = y / 22;
+    double w = sin(u * 0.6 + v + 1.6 * marbleFbm(u, v, 7) * 2 * M_PI);
+    double k = pow(1 - fabs(w), 9);
+    double w2 = sin((u * 0.3 - v * 0.7) * 0.6 + 1.6 * marbleFbm(u + 3, v + 5, 11) * 2 * M_PI);
+    double k2 = 0.5 * pow(1 - fabs(w2), 14.4);
+    double cloud = (marbleFbm(u * 0.5, v * 0.5, 23) - 0.5) * 0.10;
+    double m = k > k2 ? k : k2;
+    int i;
+    if (m > 1) m = 1;
+    for (i = 0; i < 3; ++i) {
+	double s = stone[i] * (1 + cloud);
+	if (s > 1) s = 1;
+	c[i] = s * (1 - m) + vein[i] * m;
+    }
+}
+
+/* Heat-tinted titanium (tab_texture titanium), as Border.C: s across
+   the tab (0 the deep side), t along it */
+static const double titaniumBlue[][3] = {
+    { 0x2f / 255.0, 0x4f / 255.0, 0xae / 255.0 },
+    { 0x5a / 255.0, 0x3c / 255.0, 0x9a / 255.0 },
+    { 0x8a / 255.0, 0x3a / 255.0, 0x8a / 255.0 },
+    { 0x3a / 255.0, 0x5a / 255.0, 0xb8 / 255.0 },
+    { 0x2c / 255.0, 0x7a / 255.0, 0xc0 / 255.0 },
+};
+static const double titaniumGold[][3] = {	/* titanium_gold */
+    { 0xdc / 255.0, 0xb2 / 255.0, 0x4c / 255.0 },
+    { 0x8a / 255.0, 0x4a / 255.0, 0x8e / 255.0 },
+    { 0x2f / 255.0, 0x5b / 255.0, 0xb8 / 255.0 },
+};
+
+static void titaniumColour(double *c, double s, double t, const double (*stops)[3], int n)
+{
+    int i, k;
+    double f, g;
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    i = (int)(t * n);
+    if (i >= n) i = n - 1;
+    f = t * n - i;
+    f = f * f * (3 - 2 * f);
+    for (k = 0; k < 3; ++k) c[k] = stops[i][k] + (stops[i + 1][k] - stops[i][k]) * f;
+    mix(c, 0, 0, 0, 0.45 * pow(1 - s, 1.6));
+    g = (s - 0.70) / 0.11;
+    mix(c, 1, 1, 1, 0.55 * exp(-g * g));
+    mix(c, 1, 1, 1, 0.20 * s * s);
+}
+
+/* Glitter (tab_texture glitter), as Border.C: grey flakes in the tint */
+#define GLITTER_SIZE 4.2
+static void glitterColour(double *c, const double *tint, double x, double y)
+{
+    double u = x / GLITTER_SIZE, v = y / GLITTER_SIZE, best = 9, g;
+    int ix = (int)floor(u), iy = (int)floor(v), bx = ix, by = iy, dx, dy, k;
+    for (dy = -1; dy <= 1; ++dy)
+	for (dx = -1; dx <= 1; ++dx) {
+	    int cx = ix + dx, cy = iy + dy;
+	    double px = cx + marbleHash(cx, cy, 1) - u, py = cy + marbleHash(cx, cy, 2) - v;
+	    double d = px * px + py * py;
+	    if (d < best) { best = d; bx = cx; by = cy; }
+	}
+    g = 0.55 + 0.40 * marbleHash(bx, by, 3);
+    if (marbleHash(bx, by, 4) > 0.88) g = 1;
+    for (k = 0; k < 3; ++k) c[k] = g * tint[k];
+}
+
+/* tab_texture on a flat tab: 0 none, 1 marble, 2 titanium, 3 glitter,
+   4 titanium_gold */
+static int textureKind(void)
+{
+    if (glossOn) return 0;
+    if (!strcasecmp(cfg.texture, "marble")) return 1;
+    if (!strcasecmp(cfg.texture, "titanium")) return 2;
+    if (!strcasecmp(cfg.texture, "glitter")) return 3;
+    if (!strcasecmp(cfg.texture, "titanium_gold")) return 4;
+    return 0;
+}
+
+/* the inside of the ■ button (drawBar): a patterned tab shows through it */
+static int bIn(int v) { return v >= notchLo() + 3 && v <= notchHi() - 3; }
+
 static void renderTab(Pixmap p)
 {
     int L = cfg.tabLength, TL = tabLen(), x, y;
     XImage *img = XCreateImage(dpy, vis, depth, ZPixmap, 0, 0, TL, barH, 32, 0);
-    double border[3], back[3], c[3];
+    double border[3], back[3], c[3], stone[3], vein[3];
+    int texture = textureKind(), marble = texture == 1;
     XColor xc;
 
+    if (texture) {
+	if (!XParseColor(dpy, cmap, cfg.background, &xc)) xc.red = xc.green = xc.blue = 0xffff;
+	stone[0] = xc.red / 65535.0; stone[1] = xc.green / 65535.0; stone[2] = xc.blue / 65535.0;
+	if (!XParseColor(dpy, cmap, cfg.textureColour, &xc)) {
+	    xc.red = 0x2500; xc.green = 0x2700; xc.blue = 0x2b00;
+	}
+	vein[0] = xc.red / 65535.0; vein[1] = xc.green / 65535.0; vein[2] = xc.blue / 65535.0;
+    }
     XParseColor(dpy, cmap, cfg.borders, &xc);
     border[0] = xc.red / 65535.0; border[1] = xc.green / 65535.0; border[2] = xc.blue / 65535.0;
     XParseColor(dpy, cmap, cfg.barBackground, &xc);
@@ -2017,10 +2150,17 @@ static void renderTab(Pixmap p)
 		       (nx && ny && (x == notchLo() || x == notchHi() ||
 				     y == notchLo() || y == notchHi()))) {
 		memcpy(c, border, sizeof c);
-	    } else if (nx && ny) {
+	    } else if (nx && ny && !(texture && bIn(x) && bIn(y))) {
 		memcpy(c, back, sizeof c);	/* the gap; shaped away below */
 	    } else if (glossOn) {
 		glossColour(c, glossBase, (double)y / (barH - 1), (double)x / (TL - 1));
+	    } else if (marble) {	/* turned clockwise, as the gloss */
+		marbleColour(c, stone, vein, y, x);
+	    } else if (texture == 2 || texture == 4) {
+		titaniumColour(c, (double)y / (barH - 1), (double)x / (TL - 1),
+			       texture == 2 ? titaniumBlue : titaniumGold, texture == 2 ? 4 : 2);
+	    } else if (texture == 3) {
+		glitterColour(c, stone, y, x);
 	    } else {
 		XColor f;
 		XParseColor(dpy, cmap, cfg.background, &f);
@@ -2725,8 +2865,11 @@ static void drawBar(void)
 
     /* the button: wm2tj's tab button, the ■ menu */
     XftDrawRect(barDraw, &cBorder, b0, b0, bs, bs);
-    XftDrawRect(barDraw, menuOpen ? &cButtonOn : &cButton,
-		b0 + 1, b0 + 1, bs - 2, bs - 2);
+    if (menuOpen || !textureKind())
+	XftDrawRect(barDraw, menuOpen ? &cButtonOn : &cButton,
+		    b0 + 1, b0 + 1, bs - 2, bs - 2);
+    else			/* the pattern of the tab, from renderTab */
+	XCopyArea(dpy, barGloss, barBack, gc, b0 + 1, b0 + 1, bs - 2, bs - 2, b0 + 1, b0 + 1);
     addHit(0, notchHi() + 3, H_MENU, 0);
 
     /* the label, as on a wm2tj tab */
@@ -2735,7 +2878,7 @@ static void drawBar(void)
 	int x = notchHi() + 8;
 	snprintf(t, sizeof t, "%s", cfg.tabLabel);
 	fitText(barFont, t, sizeof t, cfg.tabLength - x - 4);
-	drawLabel(barDraw, barFont, &cFg, x, by, t, glossOn);
+	drawLabel(barDraw, barFont, &cFg, x, by, t, glossOn || textureKind() == 2 || textureKind() == 4);
     }
 
     /* right side, built right to left: clock, status icons, desktops */
@@ -4836,8 +4979,8 @@ static void setupColours(void)
 	    taskBase[2] = x.blue / 65535.0;
 	    taskShade = 1;
 	}
-    } else if (!strcmp(cfg.foreground, "white")) {
-	SET(foreground, "black");	/* the plain grey wm2 tab */
+    } else if (!foregroundGiven && !strcmp(cfg.foreground, "white")) {
+	SET(foreground, "black");	/* the plain grey wm2 tab, colour not set */
     }
 
     allocColor(&cFg, cfg.foreground, 0xffff);

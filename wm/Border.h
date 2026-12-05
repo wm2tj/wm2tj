@@ -84,6 +84,7 @@ private:
     void drawGlossTab();
     static void initStatics(WindowManager *);
     static void glossColour(double *, int, int, int, int);
+    void tabColour(double *, int, int, int, int);
     static unsigned long packPixel(Visual *, const double *);
 
     void setFrameVisibility(Boolean, int, int);
@@ -114,6 +115,9 @@ private:
     static double m_glossBase[3], m_glossFg[3];
     static int m_glossShade;	// tab_gloss_shade: 0 none, 1 auto, 2 a colour
     static double m_glossShadeTo[3];
+    static int m_texture;	// tab_texture (TEXTURE_*): m_gloss set, drawn by tabColour
+    static double m_vein[3];
+    int        m_marbleX, m_marbleY;	// where this tab's slab is cut from
     static unsigned long m_glossStripPixel;
     static int textWidth(const char *);
     static GC m_drawGC;

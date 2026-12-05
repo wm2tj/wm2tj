@@ -1,3 +1,26 @@
+wm2tj (0.1.0~beta28) unstable; urgency=medium
+
+  * New setting tab_texture, a pattern on a flat tab: "marble" (white
+    stone with dark veins in tab_texture_colour, a different piece of
+    it on each tab), "titanium" (the blue and purple of heat-tinted
+    titanium, shaded like metal), "titanium_gold" (the same from gold
+    through purple to blue) and "glitter" (grey flakes, a few
+    catching the light). The close button shows the piece of the
+    pattern it covers. wm2tj computes it once when the tab is drawn,
+    like the gloss, with no image files. The bar's tab follows it.
+  * Settings: a third row of themes, "Patterned", with Marble,
+    Titanium, Gold titanium and Glitter; the tab pattern can also be
+    set under the colours one by one.
+  * Settings: fewer themes, without the ones that were close to
+    another: glossy Blue, Silver, Graphite, Purple, Yellow; solid
+    Classic, Ink, Navy, White, Yellow (Indigo, Matcha, Crimson, Copper,
+    Teal, Vermilion and Wisteria are gone; their colours, if in use,
+    stay and show as Custom).
+  * wm2tj-bar: a light tab_foreground on a flat tab is no longer turned
+    black; that is kept for the plain grey tab with no colour set.
+
+ -- tetsu <wm2tj@biz.kaie-net.com>  Sat, 05 Dec 2026 16:13:06 +0900
+
 wm2tj (0.1.0~beta27) unstable; urgency=medium
 
   * Settings: the solid Amber theme is replaced by White, a pure white
