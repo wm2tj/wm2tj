@@ -1,3 +1,10 @@
+wm2tj (0.1.0~beta27) unstable; urgency=medium
+
+  * Settings: the solid Amber theme is replaced by White, a pure white
+    tab with black text, a light grey close button and a white menu.
+
+ -- tetsu <wm2tj@biz.kaie-net.com>  Sat, 05 Dec 2026 15:17:58 +0900
+
 wm2tj (0.1.0~beta26) unstable; urgency=medium
 
   * A window dragged over to the next desktop no longer stays at the edge
