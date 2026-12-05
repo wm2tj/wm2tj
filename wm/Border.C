@@ -230,7 +230,7 @@ Border::Border(Client *const c, Window child) :
     m_child(child), m_button(0), m_resize(0), m_edge(None), m_label(0),
     m_prevW(-1), m_prevH(-1), m_tabHeight(-1),
     m_labelPixmap(None), m_labelPixW(0), m_labelPixH(0),
-    m_glossPixmap(None), m_glossPixH(0)
+    m_glossPixmap(None), m_glossPixH(0), m_frameTexW(0), m_frameTexH(0)
 {
     m_parent = root();
 
@@ -406,6 +406,50 @@ static void glitterColour(double *c, const double *tint, double x, double y)
     double g = 0.55 + 0.40 * marbleHash(bx, by, 3);
     if (marbleHash(bx, by, 4) > 0.88) g = 1;
     for (int k = 0; k < 3; ++k) c[k] = g * tint[k];
+}
+
+// The titanium tabs carry their colours on round the frame: the left
+// line beside the tab (and the frame behind it) runs from gold (or blue)
+// at the top to the far end at the bottom, and the line along the top,
+// the tab window's own strip past the tab, the same from the tab to the
+// right. Each is one row or column of pixels, tiled; made again only when
+// the window's size changes.
+void Border::frameTexture(int w, int h)
+{
+    if ((m_texture != TEXTURE_TITANIUM && m_texture != TEXTURE_TITANIUM_GOLD) ||
+	isTransient() || w < 2 || h < 2 || (w == m_frameTexW && h == m_frameTexH)) return;
+    Boolean down = h != m_frameTexH, across = w != m_frameTexW;
+    m_frameTexW = w;
+    m_frameTexH = h;
+
+    Display *d = display();
+    Window wins[3] = { m_parent, m_edge, m_tab };
+    int offs[3] = { 0, TAB_TOP_HEIGHT + 1, 0 };
+    for (int k = 0; k < 3; ++k) {
+	XWindowAttributes a;
+	if (!wins[k] || (k < 2 ? !down : !across) || !XGetWindowAttributes(d, wins[k], &a)) continue;
+	int iw = k == 2 ? w : 1, ih = k == 2 ? 1 : h, n = k == 2 ? w : h;
+	XImage *img = XCreateImage(d, a.visual, a.depth, ZPixmap, 0, 0, iw, ih, 32, 0);
+	if (!img) continue;
+	img->data = (char *)malloc(img->bytes_per_line * ih);
+	unsigned long alpha = a.depth == 32 ? 0xff000000UL : 0;
+	for (int i = 0; i < n; ++i) {
+	    double c[3];
+	    double t = (double)(i + offs[k]) / (n - 1);
+	    titaniumColour(c, 0.55, t, m_texture == TEXTURE_TITANIUM ? titaniumBlue : titaniumGold,
+			   m_texture == TEXTURE_TITANIUM ? 4 : 2);
+	    XPutPixel(img, k == 2 ? i : 0, k == 2 ? 0 : i, packPixel(a.visual, c) | alpha);
+	}
+	Pixmap p = XCreatePixmap(d, wins[k], iw, ih, a.depth);
+	GC gc = XCreateGC(d, p, 0, 0);
+	XPutImage(d, p, gc, img, 0, 0, 0, 0, iw, ih);
+	XFreeGC(d, gc);
+	XDestroyImage(img);
+	XSetWindowBackgroundPixmap(d, wins[k], p);
+	XFreePixmap(d, p);
+	if (k < 2) XClearWindow(d, wins[k]);
+	else XClearArea(d, wins[k], 0, 0, 0, 0, True);	// the tab draws itself over it again
+    }
 }
 
 void Border::tabColour(double *c, int x, int y, int w, int h)
@@ -1232,6 +1276,7 @@ void Border::configure(int x, int y, int w, int h,
 
 	shapeParent(w, h);
 	setFrameVisibility(m_client->isActive(), w, h);
+	frameTexture(w + xIndent(), h + yIndent() + 1);
 
 	if (force ||
 	    prevTabHeight != m_tabHeight || m_prevW < 0 || m_prevH < 0) {

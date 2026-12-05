@@ -1,3 +1,11 @@
+wm2tj (0.1.0~beta29) unstable; urgency=medium
+
+  * Titanium and Gold titanium: the window's frame carries the tab's
+    colours on, the left line beside the tab running from the top
+    down and the line along the top from the tab to the right.
+
+ -- tetsu <wm2tj@biz.kaie-net.com>  Sat, 05 Dec 2026 16:54:18 +0900
+
 wm2tj (0.1.0~beta28) unstable; urgency=medium
 
   * New setting tab_texture, a pattern on a flat tab: "marble" (white
