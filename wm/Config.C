@@ -324,8 +324,9 @@ static void loadConfig(WM2Config *c, struct stat *st)
             if (n > 16) n = 16;
             c->num_desktops = n;
         }
-        else if (!strcmp(key, "pinch_apps") || !strcmp(key, "pinch_step")) {
-            // read by wm2-pinch (extras), not by the window manager
+        else if (!strcmp(key, "pinch_apps") || !strcmp(key, "pinch_step")
+                 || !strcmp(key, "tap_paste")) {
+            // read by wm2-pinch and wm2-tappaste (extras), not by the window manager
         }
         else {
             fprintf(stderr, "wm2tj: %s:%d: unknown key '%s'\n", path, lineno, key);

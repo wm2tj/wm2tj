@@ -1,0 +1,91 @@
+.TH WM2-TAPPASTE 1 "2026-12-05" "wm2tj 0.1.0" "User Commands"
+.SH NAME
+wm2-tappaste \- make a touchpad's middle click paste the clipboard on X11
+.SH SYNOPSIS
+.B wm2-tappaste
+.RB [ \-m
+.IR mode ]
+.RB [ \-d
+.IR devices ]
+.RB [ \-v ]
+.SH DESCRIPTION
+On X11 the middle button pastes the PRIMARY selection, the text selected
+last, not the CLIPBOARD that Ctrl+C fills.  On a touchpad the middle button
+is usually a three-finger tap, and people who tap expecting what they copied
+get whatever was selected last instead (the text an address bar selected
+while completing, for instance).
+.PP
+.B wm2-tappaste
+takes a synchronous passive grab of the middle button on the root window.
+When a press comes from a touchpad, it reads the text of CLIPBOARD and makes
+it the PRIMARY selection (owning PRIMARY itself) while the pointer is held,
+then replays the press, so the application under the pointer pastes what
+was copied.  The pointer is held for a millisecond or so; large clipboards
+are passed with the INCR protocol.  Presses from other devices, such as a
+mouse's middle button, are replayed untouched and keep pasting the selected
+text.  When the clipboard is empty or holds no text (an image, for
+instance), PRIMARY is left as it is.
+.PP
+Taking PRIMARY means that the text selected before is no longer the
+selection, as when new text is selected.  It needs no root privileges and no
+membership of the
+.I input
+group.
+.B wm2-session
+starts it when it is installed.
+.PP
+A touchpad is a device with tapping (the libinput driver's
+"libinput Tapping Enabled" or the synaptics driver's "Synaptics Tap Action"
+property), or with "touchpad", "trackpad" or "glidepoint" in its name, as
+.B xinput list
+shows it.  Clicks sent with XTEST (by
+.BR xdotool (1),
+for instance) come from the "Virtual core XTEST pointer" and are not
+touchpad clicks unless
+.B \-d
+names it.
+.SH OPTIONS
+.TP
+.BI \-m " mode"
+.B clipboard
+(a touchpad's middle click pastes the clipboard) or
+.B primary
+(it pastes the selected text, as X11 does; nothing is changed).
+Overrides
+.B tap_paste
+in
+.IR ~/.wm2rc .
+.TP
+.BI \-d " devices"
+The devices that count as touchpads: words separated by spaces or commas,
+each matched, ignoring case, against part of the input device name, in place
+of the automatic choice above.
+.TP
+.B \-v
+Log every middle click (the device, what was copied, how long the pointer
+was held) and every request for PRIMARY to standard error.
+.SH FILES
+.TP
+.I ~/.wm2rc
+The wm2tj configuration file.
+.B wm2-tappaste
+reads one key from it, again at a middle click whenever the file has
+changed, so a change takes effect without a restart:
+.RS
+.TP
+.BI "tap_paste " mode
+as for
+.B \-m
+(default clipboard)
+.RE
+.SH DIAGNOSTICS
+"another program already grabs the middle button on the root window":
+X lets one client grab a button with the same modifiers on a window;
+.B wm2-tappaste
+is already running, or another program has the grab.
+.SH SEE ALSO
+.BR wm2tj (1),
+.BR wm2-swipe (1),
+.BR wm2-pinch (1),
+.BR xinput (1),
+.BR libinput (4)

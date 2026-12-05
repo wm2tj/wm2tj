@@ -28,8 +28,9 @@ install: all
 	install -D -m644 man/wm2tj-bar.1 $(DESTDIR)$(MANDIR)/man1/wm2tj-bar.1
 	install -D -m644 man/wm2-swipe.1 $(DESTDIR)$(MANDIR)/man1/wm2-swipe.1
 	install -D -m644 man/wm2-pinch.1 $(DESTDIR)$(MANDIR)/man1/wm2-pinch.1
+	install -D -m644 man/wm2-tappaste.1 $(DESTDIR)$(MANDIR)/man1/wm2-tappaste.1
 
-# (wm/extras "clean" removes only wm2-swipe and wm2-pinch; the committed po/ja.mo stays, so
+# (wm/extras "clean" removes only the C helpers wm2-swipe, wm2-pinch and wm2-tappaste; the committed po/ja.mo stays, so
 # that msgfmt is optional for people building from source)
 clean:
 	$(MAKE) -C wm distclean

@@ -1,3 +1,22 @@
+wm2tj (0.1.0~beta32) unstable; urgency=medium
+
+  * New wm2-tappaste: a touchpad's middle click (a three-finger tap)
+    pastes the clipboard, what Ctrl+C copied, instead of the PRIMARY
+    selection. It takes a synchronous passive grab of the middle
+    button on the root window; for a press from a touchpad it copies
+    the clipboard's text into PRIMARY while the pointer is held (about
+    a millisecond, INCR for large text) and then replays the press to
+    the application. A mouse's middle button still pastes the selected
+    text, and an empty or non-text clipboard leaves PRIMARY alone.
+    Needs neither root nor the input group.
+  * New ~/.wm2rc key tap_paste (clipboard, the default, or primary),
+    read again when the file changes; -m overrides it and -d chooses
+    the touchpads by device name. wm2tj accepts the key without a
+    warning. wm2-session starts wm2-tappaste when it is installed.
+  * New man page wm2-tappaste(1).
+
+ -- tetsu <wm2tj@biz.kaie-net.com>  Sat, 05 Dec 2026 19:02:44 +0900
+
 wm2tj (0.1.0~beta31) unstable; urgency=medium
 
   * New wm2-pinch: a two-finger touchpad pinch zooms Chrome and

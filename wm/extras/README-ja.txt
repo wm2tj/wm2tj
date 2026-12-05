@@ -83,6 +83,12 @@ extras/
                                感度は pinch_step（既定 1.12、大きいほど鈍い）か -s。~/.wm2rc は変わっていればピンチの始まりに読み直す。-v でログ。
                                libxi-dev と libxtst-dev があるときだけビルド。wm2-session が起動する（libinput-gestures の設定にピンチがあれば起動しない）。
                                ルート窓のジェスチャーは X で 1 クライアントしか受けられないので、2 重に起動すると後のほうがメッセージを出して終わる）
+  wm2-tappaste.c            -> ~/.local/bin/wm2-tappaste  タッチパッドの中クリック（3 本指タップ）で Ctrl+C の内容を貼る（C。X11 の中クリックは
+                               選択した文字 (PRIMARY) を貼るので、ルート窓で中ボタンを同期グラブし、押したのがタッチパッドなら CLIPBOARD の文字を
+                               PRIMARY に写して（自分が PRIMARY を持つ）から押下をアプリへ流す。マウスの中ボタンは今までどおり選択した文字。
+                               クリップボードが空・文字でないときは何もしない。~/.wm2rc の tap_paste（clipboard／primary、既定 clipboard）か -m、
+                               タッチパッドの見分けは tapping のある機器か名前に touchpad/trackpad/glidepoint（-d で名前の語を指定）。-v でログ。
+                               libxi-dev があるときだけビルド。wm2-session が起動する。2 重に起動すると後のほうがメッセージを出して終わる）
   power-dialog              -> ~/.local/bin/  電源の確認画面（GTK3/Python。画面を暗くして中央にカード。
                                シャットダウン・再起動・サスペンド・ログアウトを選べる。選んだオプションを出力）
   panel-power/*.desktop     -> ~/.config/xfce4/panel/launcher-<id>/  パネル右端の電源ボタン（ランチャー）の項目。

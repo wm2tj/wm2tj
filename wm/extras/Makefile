@@ -1,5 +1,5 @@
 # wm2tj helper scripts: the root menu generator, the settings GUIs and the
-# touchpad helpers (C, XInput 2): wm2-swipe and wm2-pinch.
+# touchpad helpers (C, XInput 2): wm2-swipe, wm2-pinch and wm2-tappaste.
 #   make install                      -> /usr/local/bin, /usr/local/share/locale
 #   make install PREFIX=$HOME/.local  -> for one user (~/.local/bin)
 # The optional systemd user units go to $(PREFIX)/share/systemd/user, which
@@ -20,17 +20,21 @@ MOS        = $(LANGS:%=po/%.mo)
 # msgfmt (gettext tools) is optional: without it the committed .mo files are
 # used as they are, and without any .mo the programs are simply in English.
 MSGFMT    := $(shell command -v msgfmt 2>/dev/null)
-# wm2-swipe needs the XInput 2 library and wm2-pinch XTest as well; each is
-# left out when the headers it needs are missing.
+# wm2-swipe and wm2-tappaste need the XInput 2 library and wm2-pinch XTest
+# as well; each is left out when the headers it needs are missing.
 HAVE_XI   := $(shell $(PKG_CONFIG) --exists xi x11 2>/dev/null && echo yes)
 HAVE_XTST := $(shell $(PKG_CONFIG) --exists xi x11 xtst 2>/dev/null && echo yes)
-PROGRAMS   = $(if $(HAVE_XI),wm2-swipe) $(if $(HAVE_XTST),wm2-pinch)
+PROGRAMS   = $(if $(HAVE_XI),wm2-swipe wm2-tappaste) $(if $(HAVE_XTST),wm2-pinch)
 
 all: $(MOS) $(PROGRAMS)
 
 wm2-swipe: wm2-swipe.c
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(shell $(PKG_CONFIG) --cflags xi x11) -o $@ $< \
 	    $(LDFLAGS) $(shell $(PKG_CONFIG) --libs xi x11) -lm
+
+wm2-tappaste: wm2-tappaste.c
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(shell $(PKG_CONFIG) --cflags xi x11) -o $@ $< \
+	    $(LDFLAGS) $(shell $(PKG_CONFIG) --libs xi x11)
 
 wm2-pinch: wm2-pinch.c
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(shell $(PKG_CONFIG) --cflags xi x11 xtst) -o $@ $< \
@@ -67,6 +71,6 @@ install: all
 
 # the .mo files are committed (see above), so "clean" leaves them alone
 clean:
-	rm -f wm2-swipe wm2-pinch
+	rm -f wm2-swipe wm2-pinch wm2-tappaste
 
 .PHONY: all pot install clean
