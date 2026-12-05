@@ -340,7 +340,7 @@ static XftColor cFg, cShadow, cHover, cDeskCur, cDeskLine, cWarn;
 static XftColor cMenuBg, cMenuFg, cMenuDim, cMenuLine, cBorder, cMenuBorder, cFlatBg,
     cEntryBg;
 static XftColor cButton, cButtonOn, cBarBg, cText, cDim, cWell, cWellLine, cMeter, cHot, cOff, cBatFill,
-    cTask, cTaskHover;
+    cTask, cTaskHover, cTaskFlat;
 
 static void allocColor(XftColor *c, const char *name, unsigned short alpha)
 {
@@ -425,7 +425,7 @@ static Pixmap renderGloss(int w, int h, const double *base)
     int x, y;
 
     if (!glossOn) {
-	XSetForeground(dpy, gc, cFlatBg.pixel);
+	XSetForeground(dpy, gc, base == taskBase ? cTaskFlat.pixel : cFlatBg.pixel);
 	XFillRectangle(dpy, p, gc, 0, 0, w, h);
 	return p;
     }
@@ -5010,6 +5010,9 @@ static void setupColours(void)
     allocColor(&cBorder, cfg.borders, 0xffff);
     allocColor(&cMenuBorder, "black", 0xffff);
     allocColor(&cFlatBg, cfg.background, 0xffff);
+    /* the active window's button on a flat tab: the tab colour, but for
+       gold titanium the purple of its middle (the gold stood out too much) */
+    allocColor(&cTaskFlat, textureKind() == 4 ? "#8a4a8e" : cfg.background, 0xffff);
 }
 
 static XftFont *openFont(const char *name, const char *fallback)

@@ -18,8 +18,10 @@ wm2tj (0.1.0~beta28) unstable; urgency=medium
     stay and show as Custom).
   * wm2tj-bar: a light tab_foreground on a flat tab is no longer turned
     black; that is kept for the plain grey tab with no colour set.
+  * wm2tj-bar: with the Gold titanium tab the active window's button is
+    the purple of the titanium, not the gold, which stood out too much.
 
- -- tetsu <wm2tj@biz.kaie-net.com>  Sat, 05 Dec 2026 16:13:06 +0900
+ -- tetsu <wm2tj@biz.kaie-net.com>  Sat, 05 Dec 2026 16:27:54 +0900
 
 wm2tj (0.1.0~beta27) unstable; urgency=medium
 
