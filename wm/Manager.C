@@ -37,6 +37,7 @@ Atom    Atoms::net_wm_window_type_tooltip;
 Atom    Atoms::net_wm_window_type_popup_menu;
 Atom    Atoms::net_wm_window_type_dropdown_menu;
 Atom    Atoms::net_wm_window_type_menu;
+Atom    Atoms::xembed_info;
 Atom    Atoms::net_wm_state;
 Atom    Atoms::net_wm_state_maximized_vert;
 Atom    Atoms::net_wm_state_maximized_horz;
@@ -171,6 +172,7 @@ WindowManager::WindowManager() :
     Atoms::net_wm_window_type_popup_menu   = XInternAtom(m_display, "_NET_WM_WINDOW_TYPE_POPUP_MENU", False);
     Atoms::net_wm_window_type_dropdown_menu= XInternAtom(m_display, "_NET_WM_WINDOW_TYPE_DROPDOWN_MENU", False);
     Atoms::net_wm_window_type_menu = XInternAtom(m_display, "_NET_WM_WINDOW_TYPE_MENU", False);
+    Atoms::xembed_info             = XInternAtom(m_display, "_XEMBED_INFO",             False);
     Atoms::net_wm_state            = XInternAtom(m_display, "_NET_WM_STATE",            False);
     Atoms::net_wm_state_maximized_vert = XInternAtom(m_display, "_NET_WM_STATE_MAXIMIZED_VERT", False);
     Atoms::net_wm_state_maximized_horz = XInternAtom(m_display, "_NET_WM_STATE_MAXIMIZED_HORZ", False);
@@ -888,6 +890,13 @@ void WindowManager::scanInitialWindows()
 	if (isMenuWindow(wins[i])) continue;	// a cascading submenu
 	if (wins[i] == m_wmCheck) continue;
 
+	// a tray icon left on the root (we restarted while it was framed, or
+	// the tray let it go): hide it until a tray docks it again
+	if (isTrayIcon(wins[i])) {
+	    if (attr.map_state != IsUnmapped) XUnmapWindow(m_display, wins[i]);
+	    continue;
+	}
+
 	// after a restart the panel etc. are already mapped: re-adopt them
 	// as unmanaged instead of framing them
 	Boolean isDock;
@@ -1200,10 +1209,10 @@ Boolean WindowManager::isUnmanagedType(Window w, Boolean *isDock)
     return result;
 }
 
-void WindowManager::mapUnmanaged(Window w, Boolean isDock)
+// Drop the placeholder Client created at CreateNotify time; it was
+// never reparented, so releasing it touches nothing on screen.
+void WindowManager::dropPlaceholder(Window w)
 {
-    // Drop the placeholder Client created at CreateNotify time; it was
-    // never reparented, so releasing it touches nothing on screen.
     for (int i = m_clients.count()-1; i >= 0; --i) {
 	Client *c = m_clients.item(i);
 	if (c->window() == w) {
@@ -1212,6 +1221,30 @@ void WindowManager::mapUnmanaged(Window w, Boolean isDock)
 	    break;
 	}
     }
+}
+
+// A system tray icon (XEmbed: GtkStatusIcon, Qt's tray icon...) carries
+// _XEMBED_INFO from its creation.  It belongs inside the tray, never in a
+// frame: when the tray restarts it gives its icons back to the root window,
+// and if an application maps its icon there before the new tray docks it,
+// framing it would put it in the window list and keep it from the tray.
+Boolean WindowManager::isTrayIcon(Window w)
+{
+    Atom type;
+    int format;
+    unsigned long n, after;
+    unsigned char *data = 0;
+
+    if (XGetWindowProperty(m_display, w, Atoms::xembed_info, 0, 2, False,
+			   AnyPropertyType, &type, &format, &n, &after,
+			   &data) != Success) return False;
+    if (data) XFree(data);
+    return type != None;
+}
+
+void WindowManager::mapUnmanaged(Window w, Boolean isDock)
+{
+    dropPlaceholder(w);
 
     XSelectInput(m_display, w, PropertyChangeMask | StructureNotifyMask);
     XMapRaised(m_display, w);

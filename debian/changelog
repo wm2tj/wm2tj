@@ -1,3 +1,15 @@
+wm2tj (0.1.0~beta33) unstable; urgency=medium
+
+  * wm2tj no longer frames a system tray icon. A window that carries
+    _XEMBED_INFO (GtkStatusIcon, Qt's tray icon) and asks to be mapped
+    on the root window is left unmapped for the tray to dock, and one
+    found on the root at startup or after a restart is hidden. Before,
+    when the tray (wm2tj-bar) restarted and an application mapped its
+    icon before the new tray took it, the icon became a framed window,
+    showed in the bar's window list and never went back to the tray.
+
+ -- tetsu <wm2tj@biz.kaie-net.com>  Sat, 05 Dec 2026 20:20:40 +0900
+
 wm2tj (0.1.0~beta32) unstable; urgency=medium
 
   * New wm2-tappaste: a touchpad's middle click (a three-finger tap)

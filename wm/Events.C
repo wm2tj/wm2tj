@@ -408,6 +408,15 @@ void Client::eventConfigureRequest(XConfigureRequestEvent *e)
 
 void WindowManager::eventMapRequest(XMapRequestEvent *e)
 {
+    // a tray icon on the root: leave it unmapped for the tray to dock
+    if (e->parent == root() && isTrayIcon(e->window)) {
+	Client *t = windowToClient(e->window);
+	if (!t || t->parent() == root()) {
+	    dropPlaceholder(e->window);
+	    return;
+	}
+    }
+
     Boolean isDock;
     if (isUnmanagedType(e->window, &isDock)) {
 	Client *u = windowToClient(e->window);

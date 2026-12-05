@@ -69,6 +69,7 @@ public:
     static Atom net_wm_window_type_popup_menu;
     static Atom net_wm_window_type_dropdown_menu;
     static Atom net_wm_window_type_menu;
+    static Atom xembed_info;
     static Atom net_wm_state;
     static Atom net_wm_state_maximized_vert;
     static Atom net_wm_state_maximized_horz;

@@ -65,6 +65,8 @@ public:
     void updateActiveWindow();
     Boolean isUnmanagedType(Window, Boolean *isDock);
     void mapUnmanaged(Window, Boolean isDock);
+    Boolean isTrayIcon(Window);
+    void dropPlaceholder(Window);
     void forgetDock(Window);
     Boolean isRootChild(Window);
     void raiseDocks();
