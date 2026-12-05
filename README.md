@@ -32,6 +32,7 @@ use it every day on a modern laptop:
 - Reload the configuration in place with `pkill -HUP -x wm2tj`, keeping the current desktop; a changed menu (apps installed, favourites edited) is picked up when the menu next opens, without a restart
 - No polling while moving windows
 - Three-finger touchpad swipe between desktops (`wm2-swipe`, XInput 2.4; no root or `input` group needed)
+- Two-finger pinch zooms Chrome, which ignores touchpad pinches on X11 (`wm2-pinch` sends Ctrl+wheel; other applications with `pinch_apps` in `~/.wm2rc`)
 - Drag a window against the outer left or right edge to take it to the next desktop, sliding over (the edge between two monitors is left alone)
 - Several monitors (XRandR): a window maximises or goes fullscreen on its own monitor, new windows open on the monitor the pointer is on, and the menu stays on one monitor. Monitors added or removed while running are followed
 
@@ -66,7 +67,7 @@ manager.
 | Directory | Contents |
 |---|---|
 | `wm/` | wm2tj, the window manager (C++). `wm/README` is the original wm2 README; `wm/README-ja.txt` describes the changes (Japanese) |
-| `wm/extras/` | menu generator, settings GUIs, `session-logout`, `power-dialog`, wallpaper, `wm2-swipe`, systemd units. See `wm/extras/README-ja.txt` |
+| `wm/extras/` | menu generator, settings GUIs, `session-logout`, `power-dialog`, wallpaper, `wm2-swipe`, `wm2-pinch`, systemd units. See `wm/extras/README-ja.txt` |
 | `bar/` | wm2tj-bar, the top bar (C). `bar/README.md` (English) / `bar/README.ja.md` (Japanese) |
 
 ## Building
@@ -74,7 +75,7 @@ manager.
 Debian / Ubuntu:
 
 ```
-sudo apt install g++ gcc make pkg-config libx11-dev libxext-dev libxft-dev libxi-dev libxrandr-dev picom
+sudo apt install g++ gcc make pkg-config libx11-dev libxext-dev libxft-dev libxi-dev libxrandr-dev libxtst-dev picom
 make -C wm && sudo make -C wm install
 make -C bar && sudo make -C bar install
 make -C wm/extras install PREFIX=$HOME/.local   # optional extras
@@ -115,7 +116,7 @@ package.
 To build them yourself:
 
 ```
-sudo apt install build-essential debhelper pkgconf libx11-dev libxext-dev libxft-dev libxi-dev libxrandr-dev gettext
+sudo apt install build-essential debhelper pkgconf libx11-dev libxext-dev libxft-dev libxi-dev libxrandr-dev libxtst-dev gettext
 dpkg-buildpackage -us -uc -b
 sudo apt install ../wm2tj_*.deb ../wm2tj-bar_*.deb
 ```
@@ -152,7 +153,7 @@ to date as applications are installed and removed.
   example in `~/.xprofile`. The same goes for the monitor layout: the one a Wayland
   desktop saved is not used in an X11 session, so set it with `xrandr`.
   wm2tj and the bar follow whatever layout XRandR reports
-- Touchpad swipes need Xorg 21 or later (XInput 2.4 gestures)
+- Touchpad swipes and pinches need Xorg 21 or later (XInput 2.4 gestures)
 
 ## Resource use
 
