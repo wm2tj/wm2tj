@@ -12,7 +12,7 @@ Website (English / Japanese): <https://wm2tj.kaie-net.com/>
 [latest release](https://github.com/wm2tj/wm2tj/releases/latest) (see
 "Debian / Ubuntu packages" below). Other distributions build from source.
 
-![wm2tj desktop: the settings window, a file manager and a terminal, each with a blue vertical tab on its left, under the wm2tj-bar top bar](screenshots/wm2tj.webp)
+![wm2tj desktop: the settings window, a file manager and a terminal, each with a gold titanium vertical tab on its left, under the wm2tj-bar top bar](screenshots/wm2tj.webp)
 
 wm2 (1997) gives every window a vertical tab on its left side and does almost
 nothing else. I have used it for years whenever I put Linux on an underpowered
