@@ -140,7 +140,8 @@ THEMES = [
         tab_gloss="none", tab_background="#dcb24c", tab_texture="titanium_gold",
         tab_foreground="white", button_background="#8a4a8e",
         frame_background="black", borders="black", left_line="#dcb24c",
-        menu_background="#ece6dc", menu_foreground="#2a1a2e", menu_borders="auto")),
+        # the menu's frame and highlight in the purple, not the gold
+        menu_background="#ece6dc", menu_foreground="#2a1a2e", menu_borders="#8a4a8e")),
     # silver glitter: grey flakes, a few catching the light
     ("glitter", N_("Glitter"), dict(
         tab_gloss="none", tab_background="white", tab_texture="glitter",
