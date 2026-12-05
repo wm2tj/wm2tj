@@ -1,3 +1,24 @@
+wm2tj (0.1.0~beta31) unstable; urgency=medium
+
+  * New wm2-pinch: a two-finger touchpad pinch zooms Chrome and
+    Chromium, which ignore pinches on X11. It takes the X server's
+    XInput 2.4 pinch gestures on the root window (no grab, so an
+    application that handles pinches keeps them) and sends Ctrl+wheel
+    through XTest when the window under the pointer is one of the
+    applications: spreading the fingers zooms in, pinching them
+    together zooms out. Needs neither root nor the input group.
+  * New ~/.wm2rc keys for it: pinch_apps (WM_CLASS words, default
+    "chrome chromium", "none" turns it off) and pinch_step (the pinch
+    scale for one zoom step, default 1.12), read again when the file
+    changes; the -a and -s options override them. wm2tj itself
+    accepts the two keys without a warning.
+  * wm2-session starts wm2-pinch when it is installed, except when
+    libinput-gestures runs with pinch gestures in its configuration.
+  * Building wm2-pinch needs libxtst-dev (left out without it, like
+    wm2-swipe without libxi-dev); new man page wm2-pinch(1).
+
+ -- tetsu <wm2tj@biz.kaie-net.com>  Sat, 05 Dec 2026 18:31:09 +0900
+
 wm2tj (0.1.0~beta30) unstable; urgency=medium
 
   * Titanium and Gold titanium: the frame between the coloured lines and

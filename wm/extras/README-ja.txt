@@ -76,6 +76,13 @@ extras/
   wm2-swipe.c               -> ~/.local/bin/wm2-swipe  3 本指の横スワイプで仮想デスクトップ移動（C、XInput 2.4 のジェスチャーを
                                root でパッシブグラブ。root 権限も input グループも不要。右=次・左=前、-r で逆、-w で端から折り返し、
                                -f 指の数、-t しきい値。libxi-dev があるときだけビルド。wm2-session が起動する）
+  wm2-pinch.c               -> ~/.local/bin/wm2-pinch  2 本指ピンチで Chrome / Chromium を拡大縮小（C。X11 の Chrome は XInput 2.4 の
+                               ピンチを自分では受け取らないので、ルート窓でピンチを受け（グラブなし: ピンチに対応したアプリの邪魔をしない）、
+                               ポインタの下が対象のアプリなら Ctrl+ホイールを XTest で送る。広げる=拡大・狭める=縮小、指を動かしている間に段階的に。
+                               対象は ~/.wm2rc の pinch_apps（WM_CLASS の部分一致、既定 "chrome chromium"、none で無効）か -a、
+                               感度は pinch_step（既定 1.12、大きいほど鈍い）か -s。~/.wm2rc は変わっていればピンチの始まりに読み直す。-v でログ。
+                               libxi-dev と libxtst-dev があるときだけビルド。wm2-session が起動する（libinput-gestures の設定にピンチがあれば起動しない）。
+                               ルート窓のジェスチャーは X で 1 クライアントしか受けられないので、2 重に起動すると後のほうがメッセージを出して終わる）
   power-dialog              -> ~/.local/bin/  電源の確認画面（GTK3/Python。画面を暗くして中央にカード。
                                シャットダウン・再起動・サスペンド・ログアウトを選べる。選んだオプションを出力）
   panel-power/*.desktop     -> ~/.config/xfce4/panel/launcher-<id>/  パネル右端の電源ボタン（ランチャー）の項目。

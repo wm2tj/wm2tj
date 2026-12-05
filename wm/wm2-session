@@ -43,9 +43,18 @@ fi
 # libinput-gestures. A user who wrote ~/.config/libinput-gestures.conf wants
 # their own gestures, so it goes first then (both at once would switch twice).
 cfg=${XDG_CONFIG_HOME:-$HOME/.config}
-if have libinput-gestures && [ -f "$cfg/libinput-gestures.conf" ]; then libinput-gestures &
+lig_conf=
+if have libinput-gestures && [ -f "$cfg/libinput-gestures.conf" ]; then lig_conf=$cfg/libinput-gestures.conf
 elif have wm2-swipe; then wm2-swipe &
-elif have libinput-gestures; then libinput-gestures &
+elif have libinput-gestures; then lig_conf=/etc/libinput-gestures.conf
+fi
+[ -n "$lig_conf" ] && libinput-gestures &
+# two-finger pinch: page zoom in Chrome (wm2-pinch, Ctrl+wheel; the
+# applications are pinch_apps in ~/.wm2rc). Not when libinput-gestures runs
+# with pinch gestures of its own in its configuration: both would act on one pinch.
+if have wm2-pinch && ! { [ -n "$lig_conf" ] &&
+	grep -Eqs '^[[:space:]]*gesture:?[[:space:]]+pinch' "$lig_conf"; }
+then wm2-pinch &
 fi
 # compositor: wm2tj draws ARGB tabs, which need one. picom's glx backend is
 # the smooth one on a real GPU, but with software OpenGL (llvmpipe: a virtual

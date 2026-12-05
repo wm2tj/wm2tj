@@ -44,3 +44,8 @@ submenu_prefix "▶ "       # フォルダの頭の印 (mark before a folder nam
 # menu_background   gray80
 # menu_foreground   black
 # border 7                     # 枠の太さ。7 未満にすると窓の形が崩れる
+
+# タッチパッドの 2 本指ピンチで拡大縮小 (wm2-pinch。Ctrl+ホイールを送る。変更はすぐ効く)
+#   Two-finger pinch zooms these applications (wm2-pinch sends Ctrl+wheel; changes apply at once)
+# pinch_apps "chrome chromium" # 対象の WM_CLASS (部分一致、空白区切り、none で無効)
+# pinch_step 1.12              # 1 段の拡大縮小に要る指の開き (倍率)。大きいほど鈍い

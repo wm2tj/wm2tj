@@ -1,0 +1,100 @@
+.TH WM2-PINCH 1 "2026-12-05" "wm2tj 0.1.0" "User Commands"
+.SH NAME
+wm2-pinch \- zoom web pages with a two-finger touchpad pinch on X11
+.SH SYNOPSIS
+.B wm2-pinch
+.RB [ \-a
+.IR apps ]
+.RB [ \-s
+.IR step ]
+.RB [ \-v ]
+.SH DESCRIPTION
+Chrome and Chromium running on X11 do not react to touchpad pinches.
+.B wm2-pinch
+reads the X server's own XInput 2.4 pinch gestures, which Xorg 21 and later
+deliver for libinput touchpads, and when the window under the pointer
+belongs to one of the chosen applications it sends Ctrl+wheel through the
+XTEST extension: spreading the fingers zooms in, pinching them together zooms
+out, a step at a time while the fingers are still moving.  Ctrl+wheel works
+whatever the keyboard layout and the input method, unlike Ctrl+plus.  It
+needs no root privileges and no membership of the
+.I input
+group.
+.PP
+It listens on the root window without a grab, so an application that handles
+pinches itself keeps them; only pinches that no application took reach
+.BR wm2-pinch .
+.PP
+.B wm2-session
+starts it when it is installed, except when libinput-gestures runs with pinch
+gestures in its configuration
+.RI ( ~/.config/libinput-gestures.conf ,
+else
+.IR /etc/libinput-gestures.conf ),
+since both would act on the same pinch.
+.SH OPTIONS
+.TP
+.BI \-a " apps"
+The applications to zoom: words separated by spaces or commas, each matched,
+ignoring case, against part of the window's WM_CLASS (class or instance name,
+as
+.B xprop WM_CLASS
+shows it).
+.B none
+turns zooming off.  Overrides
+.B pinch_apps
+in
+.IR ~/.wm2rc .
+.TP
+.BI \-s " step"
+How far the fingers must spread, as a ratio of the pinch scale, for one zoom
+step; a number more than 1, larger is less sensitive.  Overrides
+.B pinch_step
+in
+.IR ~/.wm2rc .
+.TP
+.B \-v
+Log every pinch (the window under the pointer, its WM_CLASS and the zoom
+steps sent) and the settings in use to standard error.
+.SH FILES
+.TP
+.I ~/.wm2rc
+The wm2tj configuration file.
+.B wm2-pinch
+reads two keys from it, again at the start of a pinch whenever the file has
+changed, so a change takes effect without a restart:
+.RS
+.TP
+.BI "pinch_apps \(dq" "words" \(dq
+the applications, as for
+.B \-a
+(default "chrome chromium")
+.TP
+.BI "pinch_step " ratio
+as for
+.B \-s
+(default 1.12)
+.RE
+.SH DIAGNOSTICS
+"the X server has no XInput 2.4 gestures": the X server is older than
+Xorg 21, or the session does not run on Xorg.
+"another program already receives the pinch gestures on the root window":
+X lets one client select gestures on a window;
+.B wm2-pinch
+is already running, or the desktop (GNOME, for instance) takes the pinches
+itself.
+.SH EXAMPLES
+Chrome, Chromium and Visual Studio Code (class "Code"), a little less
+sensitive than the default:
+.PP
+.RS
+.nf
+pinch_apps "chrome chromium code"
+pinch_step 1.15
+.fi
+.RE
+.SH SEE ALSO
+.BR wm2tj (1),
+.BR wm2-swipe (1),
+.BR xprop (1),
+.BR libinput (4)
