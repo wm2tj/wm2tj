@@ -38,7 +38,7 @@ submenu_prefix "▶ "       # フォルダの頭の印 (mark before a folder nam
 # borders           black      # 枠線（none で線なし）
 # tab_background    gray80     # 単色タブの色（tab_gloss none のとき）
 # tab_texture       none       # 単色タブの模様。marble＝tab_background の地に筋の入った大理石（タブごとに違う部分）、
-#                              #   titanium＝チタンの焼き色（青と紫、金属の明暗）、titanium_gold＝金→紫→青の焼き色、glitter＝ラメ（tab_background の地に灰色の粒）。閉じるボタンも同じ模様
+#                              #   titanium＝チタンの焼き色（青と紫、金属の明暗）、titanium_gold＝金→紫→青の焼き色、glitter＝ラメ（tab_background の地に灰色の粒）。閉じるボタンも同じ模様。チタンは窓の左線と上の線も同じグラデーション
 # tab_texture_colour "#25272b" # 大理石の筋の色
 # frame_background  black      # 枠（窓のまわりの帯。テーマはどれも黒）
 # menu_background   gray80

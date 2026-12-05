@@ -111,6 +111,8 @@ private:
     int        m_labelPixW, m_labelPixH;
     Pixmap     m_glossPixmap;	// whole glossy tab, label included
     int        m_glossPixH;
+    int        m_frameTexW, m_frameTexH;	// size the frame's titanium gradients were made for
+    void frameTexture(int w, int h);
     static int m_gloss;		// tab_gloss set and usable
     static double m_glossBase[3], m_glossFg[3];
     static int m_glossShade;	// tab_gloss_shade: 0 none, 1 auto, 2 a colour
