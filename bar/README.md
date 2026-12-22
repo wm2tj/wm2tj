@@ -19,7 +19,7 @@ A standalone top bar for wm2tj, a window manager based on wm2. Written in C with
 - **Right side**: virtual desktops (numbered boxes, click or scroll to switch; none with a single desktop) → CPU → memory → [system tray](#system-tray) → Wi-Fi → input method → Bluetooth → volume → battery → clock
   - CPU and memory: an icon and a vertical bar (usage from the bottom, red at 90% or more)
   - Input method: the label of the current one (`あ` for Mozc, `拼` for Pinyin, `jp` / `us` for a keyboard), lit while an input method is on. Works with fcitx5, IBus, or plain XKB layouts. See [Input method](#input-method)
-  - Wi-Fi: four signal bars (lit by strength). A network icon when wired, grey bars and a red × when offline. Click for the [Wi-Fi menu](#wi-fi-menu)
+  - Wi-Fi: four signal bars (lit by strength). A network icon when wired, both side by side when both are connected, grey bars and a red × when offline. Click for the [Wi-Fi menu](#wi-fi-menu)
   - Bluetooth: the rune, grey when off, blue while a device is connected. Click for the [Bluetooth menu](#bluetooth-menu). Hidden on machines without an adapter
   - Volume: a speaker with up to three waves, a red × when muted. Scroll over it to change the volume, click for the [sound menu](#sound). Hidden without a sound server
   - Battery: a battery icon (filled to the level, red at 15% or less, a bolt while charging) and the percentage. Hidden on machines without a battery. Click for the battery menu (see Power)

@@ -575,9 +575,8 @@ static int ignoreXError(Display *d, XErrorEvent *e)
 static int cpuPct = -1;
 static unsigned long long cpuPrevTotal, cpuPrevIdle;
 static long memTotalKb, memAvailKb;
-enum { NET_OFF, NET_WIFI, NET_LAN };
-static int netKind, netQ = -1;
-static char netIf[32];
+static char wifiIf[32], lanIf[32];	/* the interfaces that are up, "": none */
+static int netQ = -1;			/* Wi-Fi link quality in %, -1: unknown */
 static int batPresent, batCap, batCharging, batFull;
 static int acOnline = -1;	/* -1: not read yet */
 
@@ -627,18 +626,17 @@ static void readMem(void)
 
 /*
  * Wi-Fi: a wireless interface that is up, with its link quality from
- * /proc/net/wireless. Otherwise a physical wired interface that is up
- * (virtual ones such as tailscale0 have no device link).
+ * /proc/net/wireless. Wired: a physical interface that is up (virtual ones
+ * such as tailscale0 have no device link). Both can be up at once.
  */
 static void readNet(void)
 {
     DIR *d = opendir("/sys/class/net");
     struct dirent *e;
-    char path[512], buf[4096], wiredIf[32] = "";
+    char path[512], buf[4096];
 
-    netKind = NET_OFF;
     netQ = -1;
-    netIf[0] = '\0';
+    wifiIf[0] = lanIf[0] = '\0';
     if (!d) return;
     while ((e = readdir(d))) {
 	struct stat st;
@@ -649,8 +647,7 @@ static void readNet(void)
 
 	snprintf(path, sizeof path, "/sys/class/net/%s/wireless", e->d_name);
 	if (stat(path, &st) == 0) {
-	    netKind = NET_WIFI;
-	    snprintf(netIf, sizeof netIf, "%.31s", e->d_name);
+	    snprintf(wifiIf, sizeof wifiIf, "%.31s", e->d_name);
 	    if (readFile("/proc/net/wireless", buf, sizeof buf) > 0) {
 		char key[300], *p;
 		snprintf(key, sizeof key, "%s:", e->d_name);
@@ -665,15 +662,11 @@ static void readNet(void)
 	    }
 	} else {
 	    snprintf(path, sizeof path, "/sys/class/net/%s/device", e->d_name);
-	    if (stat(path, &st) == 0 && !wiredIf[0])
-		snprintf(wiredIf, sizeof wiredIf, "%.31s", e->d_name);
+	    if (stat(path, &st) == 0 && !lanIf[0])
+		snprintf(lanIf, sizeof lanIf, "%.31s", e->d_name);
 	}
     }
     closedir(d);
-    if (netKind == NET_OFF && wiredIf[0]) {
-	netKind = NET_LAN;
-	snprintf(netIf, sizeof netIf, "%s", wiredIf);
-    }
 }
 
 /* a number from /sys/class/power_supply/<dev>/<what>, -1 if missing */
@@ -2303,12 +2296,20 @@ static void drawMem(int x)
     drawVBar(x + 16 + 3, (int)((memTotalKb - memAvailKb) * 100 / memTotalKb));
 }
 
-/* Wi-Fi: four rising bars lit by signal; wired: a little network */
+#define NET_GAP	6	/* between the wired and the Wi-Fi icon */
+
+static int netWidth(void)
+{
+    return lanIf[0] && wifiIf[0] ? 16 + NET_GAP + 16 : 16;
+}
+
+/* wired: a little network; Wi-Fi: four rising bars lit by signal. Side by
+   side when both are up */
 static void drawNet(int x)
 {
     int m = iconMid(), i;
 
-    if (netKind == NET_LAN) {
+    if (lanIf[0]) {
 	drawBox(barDraw, &cText, x + 5, m - 7, 6, 5);
 	XftDrawRect(barDraw, &cText, x + 7, m - 2, 1, 3);
 	XftDrawRect(barDraw, &cText, x + 2, m + 1, 12, 1);
@@ -2316,14 +2317,15 @@ static void drawNet(int x)
 	XftDrawRect(barDraw, &cText, x + 13, m + 1, 1, 2);
 	drawBox(barDraw, &cText, x, m + 3, 5, 5);
 	drawBox(barDraw, &cText, x + 11, m + 3, 5, 5);
-	return;
+	if (!wifiIf[0]) return;
+	x += 16 + NET_GAP;
     }
     for (i = 0; i < 4; ++i) {
 	int h = 4 + i * 3;
-	int lit = netKind == NET_WIFI && (netQ < 0 ? 1 : netQ > i * 25);
+	int lit = wifiIf[0] && (netQ < 0 ? 1 : netQ > i * 25);
 	XftDrawRect(barDraw, lit ? &cText : &cOff, x + i * 4, m + 7 - h, 3, h);
     }
-    if (netKind == NET_OFF) {	/* a small cross: no network */
+    if (!wifiIf[0]) {	/* a small cross: no network */
 	for (i = 0; i < 5; ++i) {
 	    XftDrawRect(barDraw, &cHot, x + 11 + i, m - 7 + i, 1, 1);
 	    XftDrawRect(barDraw, &cHot, x + 15 - i, m - 7 + i, 1, 1);
@@ -2467,13 +2469,17 @@ static int tipText(int kind, int arg, char *buf, size_t n)
 		 (memTotalKb - memAvailKb) / 1048576.0, memTotalKb / 1048576.0,
 		 (memTotalKb - memAvailKb) * 100 / memTotalKb);
 	return 1;
-    case H_NET:
-	if (netKind == NET_WIFI && netQ >= 0)
-	    snprintf(buf, n, "Wi-Fi %d%% (%s)", netQ, netIf);
-	else if (netKind == NET_WIFI) snprintf(buf, n, "Wi-Fi (%s)", netIf);
-	else if (netKind == NET_LAN) snprintf(buf, n, _("Wired (%s)"), netIf);
-	else snprintf(buf, n, "%s", _("Not connected"));
+    case H_NET: {
+	char lan[80] = "", wifi[80] = "";
+
+	if (lanIf[0]) snprintf(lan, sizeof lan, _("Wired (%s)"), lanIf);
+	if (wifiIf[0] && netQ >= 0)
+	    snprintf(wifi, sizeof wifi, "Wi-Fi %d%% (%s)", netQ, wifiIf);
+	else if (wifiIf[0]) snprintf(wifi, sizeof wifi, "Wi-Fi (%s)", wifiIf);
+	if (!lan[0] && !wifi[0]) snprintf(buf, n, "%s", _("Not connected"));
+	else snprintf(buf, n, "%s%s%s", lan, lan[0] && wifi[0] ? " / " : "", wifi);
 	return 1;
+    }
     case H_BT:
 	if (btState <= 0) snprintf(buf, n, "%s", _("Bluetooth off"));
 	else if (!btConns) snprintf(buf, n, "%s", _("Bluetooth on"));
@@ -2914,9 +2920,9 @@ static void drawBar(void)
 	drawIme(right);
 	addHit(right - 4, right + w + 4, H_IME, 0);
     }
-    right -= gap + 16;
+    right -= gap + netWidth();
     drawNet(right);
-    addHit(right - 4, right + 20, H_NET, 0);
+    addHit(right - 4, right + netWidth() + 4, H_NET, 0);
     if (nTray) {
 	int left = trayPlace(right - gap);
 	if (left < right - gap) right = left;
@@ -4391,8 +4397,8 @@ static void activate(int idx, int item)
     case A_WIFI_DISCONNECT: {
 	char cmd[96];
 	closeMenus(0);
-	if (netKind != NET_WIFI || !netIf[0]) break;
-	snprintf(cmd, sizeof cmd, "nmcli dev disconnect '%s'", netIf);
+	if (!wifiIf[0]) break;
+	snprintf(cmd, sizeof cmd, "nmcli dev disconnect '%s'", wifiIf);
 	spawn(cmd);
 	break;
     }
