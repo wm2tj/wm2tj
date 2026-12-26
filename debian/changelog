@@ -1,3 +1,15 @@
+wm2tj (0.1.0~beta35) unstable; urgency=medium
+
+  * Fixed clicks that sometimes went dead while the cursor still moved.
+    An event that arrived at the very moment wm2tj was writing to the X
+    server was read into xcb's queue, where select() could not see it,
+    and wm2tj slept until something else happened. When that event was
+    the click caught by the grab on a window, the pointer stayed frozen
+    and the application looked hung. The event loop now asks XPending()
+    before it sleeps.
+
+ -- tetsu <wm2tj@biz.kaie-net.com>  Sat, 26 Dec 2026 11:18:45 +0900
+
 wm2tj (0.1.0~beta34) unstable; urgency=medium
 
   * wm2tj-bar shows the wired and the Wi-Fi icon side by side when both

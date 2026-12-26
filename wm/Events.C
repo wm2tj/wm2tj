@@ -163,7 +163,14 @@ void WindowManager::nextEvent(XEvent *e)
 
     waiting:
 
-	if (QLength(m_display) > 0) {
+	// XPending, not QLength: it writes out our requests and then looks in
+	// xcb's own queue too.  Writing can read as well, so an event arriving
+	// at that very moment ends up there, where select() can't see it: with
+	// the old "select, XFlush, select" order we slept on it until something
+	// else happened, and if it was the click caught by the sync grab on a
+	// client window the pointer stayed frozen (cursor moving, clicks dead).
+	// So nothing may be written between this and the blocking select.
+	if (XPending(m_display) > 0) {
 	    XNextEvent(m_display, e);
 	    return;
 	}
@@ -171,19 +178,11 @@ void WindowManager::nextEvent(XEvent *e)
 	fd = ConnectionNumber(m_display);
 	memset((void *)&rfds, 0, sizeof(fd_set)); // SGI's FD_ZERO is fucked
 	FD_SET(fd, &rfds);
-	t.tv_sec = t.tv_usec = 0;
 
 #ifdef hpux
 #define select(a,b,c,d,e) select((a),(int *)(b),(c),(d),(e))
 #endif
 
-	if (select(fd + 1, &rfds, NULL, NULL, &t) == 1) {
-	    XNextEvent(m_display, e);
-	    return;
-	}
-
-	XFlush(m_display);
-	FD_SET(fd, &rfds);
 	t.tv_sec = 0; t.tv_usec = 20000;
 
 	if ((r = select(fd + 1, &rfds, NULL, NULL,
