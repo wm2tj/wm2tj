@@ -1,0 +1,7 @@
+# Started and stopped by wm2tj-wl-session. graphical-session.target cannot be started
+# by hand, so this one pulls it in (xdg-desktop-portal and others wait for it)
+[Unit]
+Description=wm2tj-wl session
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target

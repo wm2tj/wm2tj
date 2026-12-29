@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wm2tj\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:09+0900\n"
+"POT-Creation-Date: 2026-12-05 16:11+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -36,6 +36,18 @@ msgstr ""
 
 #: wm2-menu-gen:124
 msgid "Restart wm2tj (reload settings)"
+msgstr ""
+
+#: wm2-menu-gen
+msgid "Reload wm2tj settings"
+msgstr ""
+
+#: wm2-menu-gen
+msgid "Bar Settings…"
+msgstr ""
+
+#: wm2-menu-gen
+msgid "Lock Screen"
 msgstr ""
 
 #: wm2-menu-gen:125 power-dialog:33 session-logout:35
@@ -94,7 +106,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: wm2-menu-gen:233 wm2tj-settings:999
+#: wm2-menu-gen:233 wm2tj-settings:1075
 msgid "System"
 msgstr ""
 
@@ -106,292 +118,313 @@ msgstr ""
 msgid "Terminal"
 msgstr ""
 
-#: wm2tj-settings:74
+#: wm2tj-settings:82
 msgid "Blue"
 msgstr ""
 
-#: wm2tj-settings:78
+#: wm2tj-settings:86
 msgid "Silver"
 msgstr ""
 
-#: wm2tj-settings:84
+#: wm2tj-settings:92
 msgid "Graphite"
 msgstr ""
 
-#: wm2tj-settings:88
+#: wm2tj-settings:96
 msgid "Purple"
 msgstr ""
 
-#: wm2tj-settings:93 wm2tj-settings:120
+#: wm2tj-settings:101 wm2tj-settings:128
 msgid "Yellow"
 msgstr ""
 
-#: wm2tj-settings:99
+#: wm2tj-settings:107
 msgid "Classic"
 msgstr ""
 
-#: wm2tj-settings:104
+#: wm2tj-settings:112
 msgid "Ink"
 msgstr ""
 
-#: wm2tj-settings:109
+#: wm2tj-settings:117
 msgid "Navy"
 msgstr ""
 
-#: wm2tj-settings:115
+#: wm2tj-settings:123
 msgid "White"
 msgstr ""
 
-#: wm2tj-settings:126 wm2tj-settings:800
+#: wm2tj-settings:134 wm2tj-settings:848
 msgid "Marble"
 msgstr ""
 
-#: wm2tj-settings:133 wm2tj-settings:801
+#: wm2tj-settings:141 wm2tj-settings:849
 msgid "Titanium"
 msgstr ""
 
-#: wm2tj-settings:139 wm2tj-settings:802
+#: wm2tj-settings:147 wm2tj-settings:850
 msgid "Gold titanium"
 msgstr ""
 
-#: wm2tj-settings:145 wm2tj-settings:802
+#: wm2tj-settings:154 wm2tj-settings:850
 msgid "Glitter"
 msgstr ""
 
-#: wm2tj-settings:651
+#: wm2tj-settings:683
 msgid "wm2tj Settings"
 msgstr ""
 
-#: wm2tj-settings:669
+#: wm2tj-settings:701
 msgid "Appearance"
 msgstr ""
 
-#: wm2tj-settings:670
+#: wm2tj-settings:702
 msgid "About"
 msgstr ""
 
-#: wm2tj-settings:674 wm2tj-favorites:345
+#: wm2tj-settings:706 wm2tj-favorites:345
 msgid "Revert"
 msgstr ""
 
-#: wm2tj-settings:675
+#: wm2tj-settings:707
 msgid "Discard the changes not applied yet and reread ~/.wm2rc"
 msgstr ""
 
-#: wm2tj-settings:677 wm2tj-favorites:348 wm2tj-favorites:542
+#: wm2tj-settings:709 wm2tj-favorites:348 wm2tj-favorites:542
 msgid "Apply"
 msgstr ""
 
-#: wm2tj-settings:725
+#: wm2tj-settings:757
 msgid "Theme"
 msgstr ""
 
-#: wm2tj-settings:730
+#: wm2tj-settings:762
 msgid "Glossy"
 msgstr ""
 
-#: wm2tj-settings:730
+#: wm2tj-settings:762
 msgid "Solid"
 msgstr ""
 
 #. TRANSLATORS: themes with a pattern on the tab (marble)
-#: wm2tj-settings:732
+#: wm2tj-settings:764
 msgid "Patterned"
 msgstr ""
 
-#: wm2tj-settings:760
+#: wm2tj-settings:794
+msgid "Wallpaper"
+msgstr ""
+
+#: wm2tj-settings:799
+msgid "Choose…"
+msgstr ""
+
+#: wm2tj-settings:800
+msgid "Pick an image. It is shown at once, without Apply"
+msgstr ""
+
+#. TRANSLATORS: the picture used as the wallpaper
+#: wm2tj-settings:806
+msgid "Image"
+msgstr ""
+
+#: wm2tj-settings:808
 msgid "Fonts"
 msgstr ""
 
-#: wm2tj-settings:761 wm2tj-settings:777
+#: wm2tj-settings:809 wm2tj-settings:825
 msgid "Window tab"
 msgstr ""
 
-#: wm2tj-settings:762 wm2tj-settings:835
+#: wm2tj-settings:810 wm2tj-settings:883
 msgid "Root menu"
 msgstr ""
 
-#: wm2tj-settings:764
+#: wm2tj-settings:812
 msgid "Mark put before folder names (e.g. ▶ ). If empty, a > follows the name"
 msgstr ""
 
-#: wm2tj-settings:765
+#: wm2tj-settings:813
 msgid "Folder mark"
 msgstr ""
 
-#: wm2tj-settings:768
+#: wm2tj-settings:816
 msgid "Change the colours one by one"
 msgstr ""
 
-#: wm2tj-settings:780
+#: wm2tj-settings:828
 msgid "No gloss (flat)"
 msgstr ""
 
-#: wm2tj-settings:784
+#: wm2tj-settings:832
 msgid "Gloss colour"
 msgstr ""
 
-#: wm2tj-settings:786
+#: wm2tj-settings:834
 msgid "Standard"
 msgstr ""
 
-#: wm2tj-settings:787 wm2tj-settings:800 wm2tj-settings:819 wm2tj-settings:826
+#: wm2tj-settings:835 wm2tj-settings:848 wm2tj-settings:867 wm2tj-settings:874
 msgid "None"
 msgstr ""
 
-#: wm2tj-settings:788 wm2tj-settings:827
+#: wm2tj-settings:836 wm2tj-settings:875
 msgid "Colour:"
 msgstr ""
 
 #. TRANSLATORS: the dark side of a glossy tab ("None" keeps the tab's own colour there)
-#: wm2tj-settings:795
+#: wm2tj-settings:843
 msgid "Gloss shade"
 msgstr ""
 
-#: wm2tj-settings:797
+#: wm2tj-settings:845
 msgid "Flat colour"
 msgstr ""
 
-#: wm2tj-settings:807
+#: wm2tj-settings:855
 msgid "Colour of the veins"
 msgstr ""
 
 #. TRANSLATORS: a pattern drawn over the flat colour of the tab
-#: wm2tj-settings:811
+#: wm2tj-settings:859
 msgid "Pattern"
 msgstr ""
 
-#: wm2tj-settings:812 wm2tj-settings:837
+#: wm2tj-settings:860 wm2tj-settings:885
 msgid "Text colour"
 msgstr ""
 
-#: wm2tj-settings:813
+#: wm2tj-settings:861
 msgid "Close button"
 msgstr ""
 
-#: wm2tj-settings:815
+#: wm2tj-settings:863
 msgid "Frame"
 msgstr ""
 
-#: wm2tj-settings:816
+#: wm2tj-settings:864
 msgid "Frame colour"
 msgstr ""
 
-#: wm2tj-settings:823 wm2tj-settings:844
+#: wm2tj-settings:871 wm2tj-settings:892
 msgid "Border colour"
 msgstr ""
 
-#: wm2tj-settings:825
+#: wm2tj-settings:873
 msgid "Same as the top line"
 msgstr ""
 
-#: wm2tj-settings:833
+#: wm2tj-settings:881
 msgid "Left line"
 msgstr ""
 
-#: wm2tj-settings:836
+#: wm2tj-settings:884
 msgid "Background colour"
 msgstr ""
 
-#: wm2tj-settings:840
+#: wm2tj-settings:888
 msgid "Same as the tab colour"
 msgstr ""
 
-#: wm2tj-settings:922
+#: wm2tj-settings:904
+msgid "Not chosen"
+msgstr ""
+
+#: wm2tj-settings:998
 msgid "Custom colours (not one of the themes). Pick a theme to replace them."
 msgstr ""
 
-#: wm2tj-settings:927
+#: wm2tj-settings:1003
 msgid "Press Apply to use it"
 msgstr ""
 
-#: wm2tj-settings:935
+#: wm2tj-settings:1011
 msgid "Refresh"
 msgstr ""
 
-#: wm2tj-settings:937
+#: wm2tj-settings:1013
 msgid "Copy"
 msgstr ""
 
-#: wm2tj-settings:938
+#: wm2tj-settings:1014
 msgid "Copy these lines, e.g. for a bug report"
 msgstr ""
 
-#: wm2tj-settings:944
+#: wm2tj-settings:1020
 msgid "Releases"
 msgstr ""
 
-#: wm2tj-settings:946
+#: wm2tj-settings:1022
 msgid "Website"
 msgstr ""
 
-#: wm2tj-settings:970
+#: wm2tj-settings:1046
 msgid "older than 0.1.0~beta10 (no --version)"
 msgstr ""
 
-#: wm2tj-settings:971
+#: wm2tj-settings:1047
 msgid "restart wm2tj (root menu) or log in again"
 msgstr ""
 
-#: wm2tj-settings:972
+#: wm2tj-settings:1048
 msgid "restart the bar or log in again"
 msgstr ""
 
-#: wm2tj-settings:977
+#: wm2tj-settings:1053
 #, python-format
 msgid "running: %s"
 msgstr ""
 
-#: wm2tj-settings:980
+#: wm2tj-settings:1056
 #, python-format
 msgid "a newer copy was installed since it started (%s): %s"
 msgstr ""
 
-#: wm2tj-settings:984
+#: wm2tj-settings:1060
 #, python-format
 msgid "%s comes first on PATH (%s)"
 msgstr ""
 
-#: wm2tj-settings:989 wm2tj-settings:992
+#: wm2tj-settings:1065 wm2tj-settings:1068
 msgid "not running"
 msgstr ""
 
-#: wm2tj-settings:990
+#: wm2tj-settings:1066
 #, python-format
 msgid "installed: %s (%s)"
 msgstr ""
 
-#: wm2tj-settings:994
+#: wm2tj-settings:1070
 msgid "Tools"
 msgstr ""
 
-#: wm2tj-settings:994
+#: wm2tj-settings:1070
 msgid "unknown (not installed with make install)"
 msgstr ""
 
-#: wm2tj-settings:995
+#: wm2tj-settings:1071
 #, python-format
 msgid "menu, settings: %s"
 msgstr ""
 
-#: wm2tj-settings:997
+#: wm2tj-settings:1073
 msgid "not installed"
 msgstr ""
 
-#: wm2tj-settings:998
+#: wm2tj-settings:1074
 msgid "Packages"
 msgstr ""
 
-#: wm2tj-settings:1090 wm2tj-favorites:491
+#: wm2tj-settings:1166 wm2tj-favorites:491
 msgid "Nothing changed"
 msgstr ""
 
-#: wm2tj-settings:1098
+#: wm2tj-settings:1174
 #, python-format
 msgid "Cannot save: %s"
 msgstr ""
 
-#: wm2tj-settings:1103
+#: wm2tj-settings:1179
 #, python-format
 msgid "Saved %d setting; wm2tj has reloaded"
 msgid_plural "Saved %d settings; wm2tj has reloaded"
@@ -541,10 +574,10 @@ msgstr ""
 msgid "← → select   Enter run   Esc cancel"
 msgstr ""
 
-#: wm2-wallpaper:23
+#: wm2-wallpaper:24
 msgid "Choose a Wallpaper"
 msgstr ""
 
-#: wm2-wallpaper:23
+#: wm2-wallpaper:24
 msgid "Images"
 msgstr ""

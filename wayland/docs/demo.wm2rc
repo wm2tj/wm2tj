@@ -1,0 +1,19 @@
+# wm2tj-wl のお試し用の設定 (WM2TJ_RC=このファイル で起動)。
+# 書式は X11 版の ~/.wm2rc と同じ。
+
+new_window foot
+new_label 端末
+
+menu "テキストエディター" gnome-text-editor
+menu "電卓" gnome-calculator
+menu "ファイル" nautilus --new-window
+submenu "X11 のアプリ" {
+    menu "xterm" xterm
+    menu "xeyes" xeyes
+    menu "xclock" xclock
+    menu "電卓 (X11 で)" env GDK_BACKEND=x11 gnome-calculator
+}
+submenu "端末いろいろ" {
+    menu "foot (top)" foot -T top top
+    menu "foot (大きい字)" foot -o font=monospace:size=16
+}

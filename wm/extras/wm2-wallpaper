@@ -5,7 +5,8 @@
 # The choice is kept in ~/.config/wm2tj/wallpaper and, when the GNOME schema is
 # installed, mirrored to org.gnome.desktop.background (shared with a GNOME
 # session on the same machine; its picture-options "zoom" = fill and crop).
-# Setter: feh, xwallpaper, hsetroot or xsetroot, whichever is installed.
+# Setter: feh, xwallpaper, hsetroot or xsetroot, whichever is installed;
+# under Wayland (wm2tj-wl, or another wlroots compositor) swaybg.
 # Chooser: zenity, yad or a GTK dialog through PyGObject. The texts are
 # translated with gettext (text domain "wm2tj") when the gettext command is there.
 schema=org.gnome.desktop.background
@@ -60,6 +61,31 @@ if [ ! -f "$path" ] && have_schema; then
     uri=$(gsettings get $schema $key | sed "s/^'//; s/'\$//")
     path=$(python3 -Ic 'import sys, urllib.parse as u; print(u.unquote(u.urlparse(sys.argv[1]).path))' "$uri")
 fi
+# Wayland: swaybg draws it on the background layer and keeps running. The
+# one this script started last time on the display is stopped once the new
+# one is up (no flash of the bare background in between).
+if [ -n "$WAYLAND_DISPLAY" ]; then
+    if ! have swaybg; then
+	echo "wm2-wallpaper: needs swaybg under Wayland" >&2
+	exit 1
+    fi
+    pidfile="${XDG_RUNTIME_DIR:-/tmp}/wm2-wallpaper.$WAYLAND_DISPLAY.pid"
+    old=$(cat "$pidfile" 2>/dev/null)
+    if [ -f "$path" ]; then
+	nohup swaybg -m fill -i "$path" >/dev/null 2>&1 </dev/null &
+    else
+	nohup swaybg -c "#2e3440" >/dev/null 2>&1 </dev/null &
+    fi
+    echo $! > "$pidfile"
+    if [ -n "$old" ] && [ "$old" != $! ]; then
+	sleep 0.5
+	[ "$(cat /proc/"$old"/comm 2>/dev/null)" = swaybg ] && kill "$old"
+    fi
+    [ -f "$path" ] && exit 0
+    echo "wm2-wallpaper: no wallpaper chosen (run with --choose), or not usable: $path" >&2
+    exit 1
+fi
+
 if [ -f "$path" ]; then
     if have feh; then feh --no-fehbg --bg-fill "$path" && exit 0
     elif have xwallpaper; then xwallpaper --zoom "$path" && exit 0

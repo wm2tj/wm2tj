@@ -8,6 +8,10 @@
 #
 # Needs python3, PyGObject and GTK 3. Text domain "wm2tj".
 import gettext, sys, os, socket, time
+# Under Wayland a bare POPUP window gets a frame; through Xwayland it covers
+# the screen and holds the keys as under X11.
+if os.environ.get("WAYLAND_DISPLAY") and os.environ.get("DISPLAY"):
+    os.environ.setdefault("GDK_BACKEND", "x11")
 try:
     import gi
     gi.require_version("Gtk", "3.0")

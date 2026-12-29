@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wm2tj\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:09+0900\n"
+"POT-Creation-Date: 2026-12-05 16:11+0900\n"
 "PO-Revision-Date: 2026-10-21 20:00+0900\n"
 "Last-Translator: tetsu\n"
 "Language-Team: Japanese\n"
@@ -34,6 +34,18 @@ msgstr "バージョン情報…"
 #: wm2-menu-gen:124
 msgid "Restart wm2tj (reload settings)"
 msgstr "wm2tj を再起動（設定の再読込）"
+
+#: wm2-menu-gen
+msgid "Reload wm2tj settings"
+msgstr "wm2tj の設定を再読込"
+
+#: wm2-menu-gen
+msgid "Bar Settings…"
+msgstr "バーの設定…"
+
+#: wm2-menu-gen
+msgid "Lock Screen"
+msgstr "画面をロック"
 
 #: wm2-menu-gen:125 power-dialog:33 session-logout:35
 msgid "Log Out"
@@ -91,7 +103,7 @@ msgstr "科学"
 msgid "Settings"
 msgstr "設定"
 
-#: wm2-menu-gen:233 wm2tj-settings:999
+#: wm2-menu-gen:233 wm2tj-settings:1075
 msgid "System"
 msgstr "システム"
 
@@ -103,293 +115,314 @@ msgstr "その他"
 msgid "Terminal"
 msgstr "ターミナル"
 
-#: wm2tj-settings:74
+#: wm2tj-settings:82
 msgid "Blue"
 msgstr "青"
 
-#: wm2tj-settings:78
+#: wm2tj-settings:86
 msgid "Silver"
 msgstr "シルバー"
 
-#: wm2tj-settings:84
+#: wm2tj-settings:92
 msgid "Graphite"
 msgstr "グラファイト"
 
-#: wm2tj-settings:88
+#: wm2tj-settings:96
 msgid "Purple"
 msgstr "紫"
 
-#: wm2tj-settings:93 wm2tj-settings:120
+#: wm2tj-settings:101 wm2tj-settings:128
 msgid "Yellow"
 msgstr "黄"
 
-#: wm2tj-settings:99
+#: wm2tj-settings:107
 msgid "Classic"
 msgstr "クラシック"
 
-#: wm2tj-settings:104
+#: wm2tj-settings:112
 msgid "Ink"
 msgstr "墨"
 
-#: wm2tj-settings:109
+#: wm2tj-settings:117
 msgid "Navy"
 msgstr "紺"
 
-#: wm2tj-settings:115
+#: wm2tj-settings:123
 msgid "White"
 msgstr "白"
 
-#: wm2tj-settings:126 wm2tj-settings:800
+#: wm2tj-settings:134 wm2tj-settings:848
 msgid "Marble"
 msgstr "大理石"
 
-#: wm2tj-settings:133 wm2tj-settings:801
+#: wm2tj-settings:141 wm2tj-settings:849
 msgid "Titanium"
 msgstr "チタン"
 
-#: wm2tj-settings:139 wm2tj-settings:802
+#: wm2tj-settings:147 wm2tj-settings:850
 msgid "Gold titanium"
 msgstr "チタン (金)"
 
-#: wm2tj-settings:145 wm2tj-settings:802
+#: wm2tj-settings:154 wm2tj-settings:850
 msgid "Glitter"
 msgstr "ラメ"
 
-#: wm2tj-settings:651
+#: wm2tj-settings:683
 msgid "wm2tj Settings"
 msgstr "wm2tj の設定"
 
-#: wm2tj-settings:669
+#: wm2tj-settings:701
 msgid "Appearance"
 msgstr "見た目"
 
-#: wm2tj-settings:670
+#: wm2tj-settings:702
 msgid "About"
 msgstr "情報"
 
-#: wm2tj-settings:674 wm2tj-favorites:345
+#: wm2tj-settings:706 wm2tj-favorites:345
 msgid "Revert"
 msgstr "元に戻す"
 
-#: wm2tj-settings:675
+#: wm2tj-settings:707
 msgid "Discard the changes not applied yet and reread ~/.wm2rc"
 msgstr "適用していない変更を捨てて ~/.wm2rc を読み直す"
 
-#: wm2tj-settings:677 wm2tj-favorites:348 wm2tj-favorites:542
+#: wm2tj-settings:709 wm2tj-favorites:348 wm2tj-favorites:542
 msgid "Apply"
 msgstr "適用"
 
-#: wm2tj-settings:725
+#: wm2tj-settings:757
 msgid "Theme"
 msgstr "テーマ"
 
-#: wm2tj-settings:730
+#: wm2tj-settings:762
 msgid "Glossy"
 msgstr "光沢"
 
-#: wm2tj-settings:730
+#: wm2tj-settings:762
 msgid "Solid"
 msgstr "単色"
 
 #. TRANSLATORS: themes with a pattern on the tab (marble)
-#: wm2tj-settings:732
+#: wm2tj-settings:764
 msgid "Patterned"
 msgstr "模様"
 
-#: wm2tj-settings:760
+#: wm2tj-settings:794
+msgid "Wallpaper"
+msgstr "壁紙"
+
+#: wm2tj-settings:799
+msgid "Choose…"
+msgstr "選ぶ…"
+
+#: wm2tj-settings:800
+msgid "Pick an image. It is shown at once, without Apply"
+msgstr "画像を選びます。「適用」を押さなくても、すぐ変わります"
+
+#. TRANSLATORS: the picture used as the wallpaper
+#: wm2tj-settings:806
+msgid "Image"
+msgstr "画像"
+
+#: wm2tj-settings:808
 msgid "Fonts"
 msgstr "フォント"
 
-#: wm2tj-settings:761 wm2tj-settings:777
+#: wm2tj-settings:809 wm2tj-settings:825
 msgid "Window tab"
 msgstr "ウィンドウのタブ"
 
-#: wm2tj-settings:762 wm2tj-settings:835
+#: wm2tj-settings:810 wm2tj-settings:883
 msgid "Root menu"
 msgstr "右クリックメニュー"
 
-#: wm2tj-settings:764
+#: wm2tj-settings:812
 msgid "Mark put before folder names (e.g. ▶ ). If empty, a > follows the name"
 msgstr "フォルダ名の前に付ける印（例: ▶ ）。空にすると後ろに > が付く"
 
-#: wm2tj-settings:765
+#: wm2tj-settings:813
 msgid "Folder mark"
 msgstr "フォルダの印"
 
-#: wm2tj-settings:768
+#: wm2tj-settings:816
 msgid "Change the colours one by one"
 msgstr "色を個別に変える"
 
-#: wm2tj-settings:780
+#: wm2tj-settings:828
 msgid "No gloss (flat)"
 msgstr "光沢なし（単色）"
 
-#: wm2tj-settings:784
+#: wm2tj-settings:832
 msgid "Gloss colour"
 msgstr "光沢の色"
 
-#: wm2tj-settings:786
+#: wm2tj-settings:834
 msgid "Standard"
 msgstr "標準"
 
-#: wm2tj-settings:787 wm2tj-settings:800 wm2tj-settings:819 wm2tj-settings:826
+#: wm2tj-settings:835 wm2tj-settings:848 wm2tj-settings:867 wm2tj-settings:874
 msgid "None"
 msgstr "なし"
 
-#: wm2tj-settings:788 wm2tj-settings:827
+#: wm2tj-settings:836 wm2tj-settings:875
 msgid "Colour:"
 msgstr "色:"
 
 #. TRANSLATORS: the dark side of a glossy tab ("None" keeps the tab's own colour there)
-#: wm2tj-settings:795
+#: wm2tj-settings:843
 msgid "Gloss shade"
 msgstr "光沢の影"
 
-#: wm2tj-settings:797
+#: wm2tj-settings:845
 msgid "Flat colour"
 msgstr "単色のときの色"
 
-#: wm2tj-settings:807
+#: wm2tj-settings:855
 msgid "Colour of the veins"
 msgstr "筋の色"
 
 #. TRANSLATORS: a pattern drawn over the flat colour of the tab
-#: wm2tj-settings:811
+#: wm2tj-settings:859
 msgid "Pattern"
 msgstr "模様"
 
-#: wm2tj-settings:812 wm2tj-settings:837
+#: wm2tj-settings:860 wm2tj-settings:885
 msgid "Text colour"
 msgstr "文字の色"
 
-#: wm2tj-settings:813
+#: wm2tj-settings:861
 msgid "Close button"
 msgstr "閉じるボタン"
 
-#: wm2tj-settings:815
+#: wm2tj-settings:863
 msgid "Frame"
 msgstr "枠"
 
-#: wm2tj-settings:816
+#: wm2tj-settings:864
 msgid "Frame colour"
 msgstr "枠の色"
 
-#: wm2tj-settings:823 wm2tj-settings:844
+#: wm2tj-settings:871 wm2tj-settings:892
 msgid "Border colour"
 msgstr "枠線の色"
 
-#: wm2tj-settings:825
+#: wm2tj-settings:873
 msgid "Same as the top line"
 msgstr "上の線と同じ"
 
-#: wm2tj-settings:833
+#: wm2tj-settings:881
 msgid "Left line"
 msgstr "左の細線"
 
-#: wm2tj-settings:836
+#: wm2tj-settings:884
 msgid "Background colour"
 msgstr "背景の色"
 
-#: wm2tj-settings:840
+#: wm2tj-settings:888
 msgid "Same as the tab colour"
 msgstr "タブの色と同じ"
 
-#: wm2tj-settings:922
+#: wm2tj-settings:904
+msgid "Not chosen"
+msgstr "未設定"
+
+#: wm2tj-settings:998
 msgid "Custom colours (not one of the themes). Pick a theme to replace them."
 msgstr ""
 "個別に変えた色です (どのテーマとも違います)。テーマを選ぶと置き換わります。"
 
-#: wm2tj-settings:927
+#: wm2tj-settings:1003
 msgid "Press Apply to use it"
 msgstr "「適用」で反映します"
 
-#: wm2tj-settings:935
+#: wm2tj-settings:1011
 msgid "Refresh"
 msgstr "更新"
 
-#: wm2tj-settings:937
+#: wm2tj-settings:1013
 msgid "Copy"
 msgstr "コピー"
 
-#: wm2tj-settings:938
+#: wm2tj-settings:1014
 msgid "Copy these lines, e.g. for a bug report"
 msgstr "この内容をコピー（不具合の報告などに）"
 
-#: wm2tj-settings:944
+#: wm2tj-settings:1020
 msgid "Releases"
 msgstr "リリース"
 
-#: wm2tj-settings:946
+#: wm2tj-settings:1022
 msgid "Website"
 msgstr "ホームページ"
 
-#: wm2tj-settings:970
+#: wm2tj-settings:1046
 msgid "older than 0.1.0~beta10 (no --version)"
 msgstr "0.1.0~beta10 より前（--version なし）"
 
-#: wm2tj-settings:971
+#: wm2tj-settings:1047
 msgid "restart wm2tj (root menu) or log in again"
 msgstr "wm2tj を再起動（ルートメニュー）するか、ログインし直してください"
 
-#: wm2tj-settings:972
+#: wm2tj-settings:1048
 msgid "restart the bar or log in again"
 msgstr "バーを再起動するか、ログインし直してください"
 
-#: wm2tj-settings:977
+#: wm2tj-settings:1053
 #, python-format
 msgid "running: %s"
 msgstr "実行中: %s"
 
-#: wm2tj-settings:980
+#: wm2tj-settings:1056
 #, python-format
 msgid "a newer copy was installed since it started (%s): %s"
 msgstr "起動後に別の版 (%s) が入りました。%s"
 
-#: wm2tj-settings:984
+#: wm2tj-settings:1060
 #, python-format
 msgid "%s comes first on PATH (%s)"
 msgstr "PATH では %s (%s) が先に見つかります"
 
-#: wm2tj-settings:989 wm2tj-settings:992
+#: wm2tj-settings:1065 wm2tj-settings:1068
 msgid "not running"
 msgstr "実行されていません"
 
-#: wm2tj-settings:990
+#: wm2tj-settings:1066
 #, python-format
 msgid "installed: %s (%s)"
 msgstr "入っているもの: %s (%s)"
 
-#: wm2tj-settings:994
+#: wm2tj-settings:1070
 msgid "Tools"
 msgstr "補助ツール"
 
-#: wm2tj-settings:994
+#: wm2tj-settings:1070
 msgid "unknown (not installed with make install)"
 msgstr "不明（make install で入れたものではありません）"
 
-#: wm2tj-settings:995
+#: wm2tj-settings:1071
 #, python-format
 msgid "menu, settings: %s"
 msgstr "メニュー生成・設定画面: %s"
 
-#: wm2tj-settings:997
+#: wm2tj-settings:1073
 msgid "not installed"
 msgstr "未インストール"
 
-#: wm2tj-settings:998
+#: wm2tj-settings:1074
 msgid "Packages"
 msgstr "パッケージ"
 
-#: wm2tj-settings:1090 wm2tj-favorites:491
+#: wm2tj-settings:1166 wm2tj-favorites:491
 msgid "Nothing changed"
 msgstr "変更はありません"
 
-#: wm2tj-settings:1098
+#: wm2tj-settings:1174
 #, python-format
 msgid "Cannot save: %s"
 msgstr "保存できません: %s"
 
-#: wm2tj-settings:1103
+#: wm2tj-settings:1179
 #, python-format
 msgid "Saved %d setting; wm2tj has reloaded"
 msgid_plural "Saved %d settings; wm2tj has reloaded"
@@ -538,10 +571,10 @@ msgstr "起動から %d分"
 msgid "← → select   Enter run   Esc cancel"
 msgstr "← → で選択   Enter で実行   Esc でキャンセル"
 
-#: wm2-wallpaper:23
+#: wm2-wallpaper:24
 msgid "Choose a Wallpaper"
 msgstr "壁紙を選ぶ"
 
-#: wm2-wallpaper:23
+#: wm2-wallpaper:24
 msgid "Images"
 msgstr "画像"

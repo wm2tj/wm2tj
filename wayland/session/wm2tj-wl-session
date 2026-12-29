@@ -1,0 +1,97 @@
+#!/bin/sh
+# Session launcher for "wm2tj (Wayland)": Exec= of the wayland-sessions .desktop.
+# What wm2-session is for X11. Everything optional is started only when it is
+# installed.
+#
+#   ~/.config/wm2tj-wl/env        read first (environment variables)
+#   ~/.config/wm2tj-wl/session    run with sh in the background, after the usual programs
+#   ~/.config/wm2tj-wl/autostart  if it is there and executable: run INSTEAD of
+#                                 the usual programs (it starts everything itself)
+#
+#   WM2TJ_WL=<path>            the compositor (default: wm2tj-wl on PATH)
+#   WM2TJ_LOCK=<command>       the lock screen (default: swaylock -f)
+#   WM2TJ_LOCK_AFTER=<minutes> lock when nobody has touched anything for so
+#                              long (default: 0, never)
+#   WM2TJ_LOCK_ON_SLEEP=no     do not lock before the machine suspends
+#   WM2TJ_POLKIT_AGENT, WM2TJ_NOTIFYD  as for wm2-session
+have() { command -v "$1" >/dev/null 2>&1; }
+case $0 in */*) PATH="${0%/*}:$PATH"; export PATH ;; esac
+# programs installed for one user (make install-tools PREFIX=~/.local): login
+# managers leave this directory out, and the menu could not start them
+[ -d "$HOME/.local/bin" ] && case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$PATH:$HOME/.local/bin"; export PATH ;; esac
+cfg=${XDG_CONFIG_HOME:-$HOME/.config}/wm2tj-wl
+
+if [ "$1" != --inside ]; then
+    # menus: Flatpak and snap programs too
+    XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+    for d in /var/lib/flatpak/exports/share "$HOME/.local/share/flatpak/exports/share" /var/lib/snapd/desktop; do
+	[ -d "$d" ] && case ":$XDG_DATA_DIRS:" in *":$d:"*) ;; *) XDG_DATA_DIRS="$XDG_DATA_DIRS:$d" ;; esac
+    done
+    export XDG_DATA_DIRS
+    export XDG_CURRENT_DESKTOP=wm2tj XDG_SESSION_DESKTOP=wm2tj-wl XDG_SESSION_TYPE=wayland
+    export MOZ_ENABLE_WAYLAND=1
+    # input method: wm2tj-wl passes fcitx5 on to text-input-v3 (GTK, Qt 6,
+    # Firefox); X11 programs talk XIM. GTK_IM_MODULE would bypass that.
+    if have fcitx5; then
+	unset GTK_IM_MODULE
+	export QT_IM_MODULE=fcitx QT_IM_MODULES='wayland;fcitx' XMODIFIERS=@im=fcitx
+    fi
+    [ -r "$cfg/env" ] && . "$cfg/env"
+    # First login: ~/.wm2rc from the sample and the installed programs
+    [ -f "$HOME/.wm2rc" ] || { have wm2-menu-gen && wm2-menu-gen; }
+
+    case $0 in /*) self=$0 ;; *) self=$(command -v "$0") ;; esac
+    "${WM2TJ_WL:-wm2tj-wl}" -s "'$self' --inside" >"${XDG_RUNTIME_DIR:-/tmp}/wm2tj-wl.log" 2>&1
+    rc=$?
+    have systemctl && systemctl --user stop wm2tj-wl-session.target 2>/dev/null
+    exit $rc
+fi
+
+# ---- inside: wm2tj-wl is up, WAYLAND_DISPLAY and DISPLAY are set ----
+
+vars="WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XDG_DATA_DIRS PATH"
+for v in QT_IM_MODULE QT_IM_MODULES XMODIFIERS; do
+    eval "[ -n \"\$$v\" ]" && vars="$vars $v"
+done
+if have systemctl; then
+    [ -n "$GTK_IM_MODULE" ] || systemctl --user unset-environment GTK_IM_MODULE 2>/dev/null
+    have dbus-update-activation-environment && dbus-update-activation-environment --systemd $vars
+    systemctl --user start wm2tj-wl-session.target 2>/dev/null
+elif have dbus-update-activation-environment; then
+    dbus-update-activation-environment $vars
+fi
+
+if [ -x "$cfg/autostart" ]; then exec "$cfg/autostart"; fi
+
+have fcitx5 && fcitx5 -r -d
+have wm2-wallpaper && wm2-wallpaper >/dev/null 2>&1 &
+have wm2tj-bar-wl && wm2tj-bar-wl &
+
+# polkit agent: the GUI password prompt for pkexec
+for p in $WM2TJ_POLKIT_AGENT lxpolkit \
+	/usr/libexec/polkit-mate-authentication-agent-1 /usr/lib/polkit-mate/polkit-mate-authentication-agent-1 \
+	/usr/lib/*/polkit-mate/polkit-mate-authentication-agent-1 \
+	/usr/libexec/polkit-gnome-authentication-agent-1 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 \
+	/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 \
+	/usr/libexec/xfce-polkit/xfce-polkit /usr/lib/xfce-polkit/xfce-polkit /usr/libexec/xfce-polkit \
+	/usr/libexec/polkit-kde-authentication-agent-1 /usr/lib/polkit-kde-authentication-agent-1
+do
+    have "$p" && [ ! -d "$p" ] && { "$p" & break; }
+done
+# notifications: a D-Bus service of the desktop's own may start by itself
+for n in $WM2TJ_NOTIFYD mako fnott dunst; do
+    have "$n" && { "$n" & break; }
+done
+
+# the lock: before suspending, on "loginctl lock-session", and after a while if asked
+lock=${WM2TJ_LOCK:-swaylock -f}
+if have swayidle && have "${lock%% *}"; then
+    set -- lock "$lock"
+    [ "$WM2TJ_LOCK_ON_SLEEP" = no ] || set -- "$@" before-sleep "$lock"
+    [ "${WM2TJ_LOCK_AFTER:-0}" -gt 0 ] 2>/dev/null &&
+	set -- "$@" timeout $((WM2TJ_LOCK_AFTER * 60)) "$lock"
+    swayidle -w "$@" &
+fi
+
+[ -f "$cfg/session" ] && sh "$cfg/session" &
+wait

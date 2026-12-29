@@ -21,6 +21,8 @@ except (ImportError, ValueError) as e:
     sys.exit(f"{sys.argv[0]}: needs PyGObject with GTK 3 (python3-gi, python-gobject, py3-gobject3): {e}")
 
 PROGNAME = "wm2tj-bar"
+# the bar's processes: the X11 one and the Wayland one (same config file)
+BAR_PROCS = (PROGNAME, PROGNAME + "-wl")
 LOCALEDIR = "@LOCALEDIR@"	# filled in by make install
 if LOCALEDIR.startswith("@"):
     LOCALEDIR = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])),
@@ -28,6 +30,14 @@ if LOCALEDIR.startswith("@"):
 gettext.bindtextdomain(PROGNAME, LOCALEDIR)
 gettext.textdomain(PROGNAME)
 _ = gettext.gettext
+
+
+def hup_bar():
+    """SIGHUP to whichever bar runs; True if one did."""
+    hit = False
+    for name in BAR_PROCS:
+        hit = subprocess.run(["pkill", "-HUP", "-x", name]).returncode == 0 or hit
+    return hit
 
 
 def N_(s):
@@ -711,7 +721,7 @@ class SettingsWindow(Gtk.Window):
         if not changed:
             # reload anyway: the "Same as wm2tj" values come from ~/.wm2rc,
             # which may have changed since the bar started
-            if subprocess.run(["pkill", "-HUP", "-x", PROGNAME]).returncode == 0:
+            if hup_bar():
                 self.status.set_text(_("No changes; the bar has reloaded"))
             else:
                 self.status.set_text(_("No changes"))
@@ -727,7 +737,7 @@ class SettingsWindow(Gtk.Window):
         except OSError as e:
             self.status.set_text(_("Cannot save: %s") % e)
             return
-        running = subprocess.run(["pkill", "-HUP", "-x", PROGNAME]).returncode == 0
+        running = hup_bar()
         if any(s.key == "sync_wm2tj" and s.state() == "yes" for s in changed):
             regen_wm2tj_menu()
         n = len(changed)

@@ -1400,9 +1400,31 @@ static void addSink(const char *id, const char *name, int isDefault)
     s->isDefault = isDefault;
 }
 
+/* a filter's own name is a node name ("audio_effect.j313-convolver"):
+   its description ("MacBook Air J313 Speakers") reads better */
+static void sinkDescription(Sink *s)
+{
+    char cmd[64], line[512], *b, *e;
+    FILE *p;
+
+    snprintf(cmd, sizeof cmd, "LC_ALL=C wpctl inspect %s 2>/dev/null", s->id);
+    if (!(p = popen(cmd, "r"))) return;
+    while (fgets(line, sizeof line, p))
+	if (strstr(line, "node.description = \"") && (b = strchr(line, '"') + 1) &&
+	    (e = strrchr(b, '"')) && e > b) {
+	    *e = '\0';
+	    copyText(s->name, sizeof s->name, b);
+	    break;
+	}
+    pclose(p);
+}
+
 /*
  * The outputs. wpctl status lists them under Audio, as
  * " │  *   55. Built-in Audio Analog Stereo [vol: 0.40]" (* for the default);
+ * filters that take sound in are outputs too, as
+ * " │  *   77. audio_effect.j313-convolver   [Audio/Sink]" (the speakers of
+ * an Apple silicon Mac under Asahi Linux, behind their DSP).
  * pactl prints the default's name, then "Name:" and "Description:" per sink.
  */
 static void loadSinks(void)
@@ -1412,24 +1434,33 @@ static void loadSinks(void)
 
     nSinks = 0;
     if (sndTool == SND_WPCTL) {
-	int audio = 0, in = 0, star;
+	int audio = 0, in = 0, star, first = -1, i;
 	if (!(p = popen("LC_ALL=C wpctl status 2>/dev/null", "r"))) return;
 	while (fgets(line, sizeof line, p)) {
+	    int filter;
 	    line[strcspn(line, "\n")] = '\0';
 	    if (isalpha((unsigned char)line[0])) { audio = !strncmp(line, "Audio", 5); continue; }
 	    if (!audio) continue;
-	    if (strstr(line, "─ ")) { in = strstr(line, "Sinks:") != 0; continue; }
+	    if (strstr(line, "─ ")) {
+		in = strstr(line, "Sinks:") ? 1 : strstr(line, "Filters:") ? 2 : 0;
+		continue;
+	    }
 	    if (!in) continue;
+	    filter = in == 2;
+	    if (filter && !strstr(line, "[Audio/Sink]")) continue;
 	    for (s = line, star = 0; *s && !isdigit((unsigned char)*s); ++s)
 		if (*s == '*') star = 1;
 	    snprintf(id, sizeof id, "%ld", strtol(s, &e, 10));
 	    if (!*s || *e != '.') continue;
 	    for (++e; *e == ' '; ++e) ;
-	    if ((s = strstr(e, " [vol:"))) *s = '\0';
+	    if ((s = strstr(e, filter ? " [Audio/Sink]" : " [vol:"))) *s = '\0';
 	    for (s = e + strlen(e); s > e && s[-1] == ' '; ) *--s = '\0';
-	    if (*e) addSink(id, e, star);
+	    if (!*e) continue;
+	    if (filter && first < 0) first = nSinks;
+	    addSink(id, e, star);
 	}
 	pclose(p);
+	for (i = first; i >= 0 && i < nSinks; ++i) sinkDescription(&sinks[i]);
     } else if (sndTool == SND_PACTL) {
 	if (!(p = popen("LC_ALL=C pactl get-default-sink 2>/dev/null; "
 			"LC_ALL=C pactl list sinks 2>/dev/null", "r"))) return;

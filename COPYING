@@ -1,13 +1,20 @@
 wm2tj
 =====
 
-wm2tj consists of two parts, both under the MIT (X11) licence:
+wm2tj consists of three parts, all under the MIT (X11) licence:
 
   wm/   wm2tj, the window manager.  Based on wm2,
         Copyright (c) 1996-2011 Chris Cannam and others (see wm/COPYING).
         Modifications Copyright (c) 2026 tetsu.
 
   bar/  wm2tj-bar, the top bar.  Copyright (c) 2026 tetsu (see bar/COPYING).
+
+  wayland/  wm2tj-wl, the Wayland version, and its bar.
+        Copyright (c) 2026 tetsu.  Follows wm/ in look and behaviour (parts of
+        the drawing are carried over from it, see above).  It started from
+        tinywl, part of wlroots, which is in the public domain (CC0, see
+        wayland/LICENSE.tinywl).  The files in wayland/protocol/ are by other
+        authors; each carries its own copyright notice and licence.
 
 The full licence text follows.
 

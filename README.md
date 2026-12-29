@@ -1,6 +1,7 @@
 # wm2tj
 
 A minimal X11 window manager based on [wm2](https://github.com/cannam/wm2) by Chris Cannam.
+A Wayland version, **wm2tj-wl**, is in [`wayland/`](wayland/README.md) (prototype, source only).
 
 **Status: beta (0.1.0).** Used daily on a few Xubuntu and Ubuntu laptops. It
 builds warning-free on Debian, Ubuntu, Fedora, Arch and Alpine, but has only
@@ -70,6 +71,7 @@ manager.
 | `wm/` | wm2tj, the window manager (C++). `wm/README` is the original wm2 README; `wm/README-ja.txt` describes the changes (Japanese) |
 | `wm/extras/` | menu generator, settings GUIs, `session-logout`, `power-dialog`, wallpaper, `wm2-swipe`, `wm2-pinch`, `wm2-tappaste`, systemd units. See `wm/extras/README-ja.txt` |
 | `bar/` | wm2tj-bar, the top bar (C). `bar/README.md` (English) / `bar/README.ja.md` (Japanese) |
+| `wayland/` | wm2tj-wl, the Wayland version: a compositor on wlroots 0.19 (C) and its bar. Prototype, built separately; see [`wayland/README.md`](wayland/README.md) |
 
 ## Building
 
@@ -142,7 +144,9 @@ to date as applications are installed and removed.
   Xubuntu and Ubuntu (GDM and LightDM). NixOS, Void and Gentoo are untested
 - Packages exist for Debian / Ubuntu only; Arch, Fedora and Alpine build from
   source with `make` (native packages are planned for the next beta)
-- X11 only (it is a window manager for Xorg; there is no Wayland version)
+- `wm/` and `bar/`, and the packages, are for X11 (Xorg) only. The Wayland version
+  in `wayland/` is a prototype, is not in the packages and is not built by the
+  top-level `make`
 - Volume control needs `wpctl` or `pactl` (plain ALSA is not supported)
 - No WPA-Enterprise in the Wi-Fi menu, no StatusNotifierItem tray, a single
   X screen only (several monitors on it are fine), and no Latin-1 `WM_NAME` from very old applications

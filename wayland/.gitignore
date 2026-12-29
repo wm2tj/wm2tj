@@ -1,0 +1,15 @@
+*-protocol.c
+*-protocol.h
+*.o
+bar/*-protocol.c
+bar/wm2tj-bar-wl
+tests/*-protocol.c
+tests/gen/
+tests/vbar
+tests/vctl
+tests/vkey
+tests/vptr
+tests/wm2tj-wl-test
+tests/wm2tj-wl-test-asan
+wm2tj-wl
+wm2tj-wl-asan

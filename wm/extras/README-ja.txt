@@ -49,6 +49,9 @@ extras/
                                --settle N: アプリのフォルダとお気に入りが N 秒動かなくなるまで待ってから作る（最大 60 秒）
                                --hup: メニューが変わったときだけ wm2tj に反映させる。今の wm2tj は次にメニューを開いたとき自分で読み直すので
                                （ルート窓の _WM2TJ_MENU_RELOAD で判定）何もしない。古い wm2tj にだけ HUP。同じ内容なら ~/.wm2rc を書き直さない
+                               手書きのフォルダは「# --- your own entries, kept by wm2-menu-gen ---」と「# --- end of your own entries ---」の間に
+                               書くと、お気に入りの下に出て、作り直しても残る（目印の行より上に書いたものはお気に入りより上）
+                               Wayland 版 (wm2tj-wl) のセッションで作ると、「バーの設定…」「画面をロック」が加わり、ログアウトは確認してから、フォルダ「wm2tj」は分類の下になる
   wm2tj-settings            -> ~/.local/bin/  wm2tj の設定 GUI（GTK3/Python、.wm2rc の見た目を変えて HUP）。メニュー wm2tj → 設定…
                                上に色のテーマ（光沢: 青・シルバー・グラファイト・紫・黄、単色: クラシック・墨・紺・白・黄、模様: 大理石・チタン・チタン (金)・ラメ）、個別の色は「色を個別に変える」の中
   wm2tj-favorites           -> ~/.local/bin/  お気に入りの編集 GUI（~/.config/wm2tj/favorites）。メニュー wm2tj → お気に入りの編集…
@@ -63,7 +66,7 @@ extras/
                                （お気に入りの変更は wm2tj-favorites と wm2tj-bar が自分で反映するので、これは無くてもよい）
                                wm2-menu-gen --settle 3 --hup を走らせる。メニューは次に開いたときに wm2tj が読み直すので再起動しない
                                （古い wm2tj では HUP。パッケージをまとめて入れても静かになってから 1 回）
-  wm2-wallpaper             -> ~/.local/bin/  壁紙（~/.config/wm2tj/wallpaper に保存。GNOME のスキーマがあればそちらにも書く。--choose で選ぶ）。メニュー wm2tj → 壁紙を変更
+  wm2-wallpaper             -> ~/.local/bin/  壁紙（~/.config/wm2tj/wallpaper に保存。GNOME のスキーマがあればそちらにも書く。--choose で選ぶ。Wayland（wm2tj-wl など）では swaybg で出す）。メニュー wm2tj → 壁紙を変更、wm2tj-settings の「壁紙」
                                貼るのは feh / xwallpaper / hsetroot のどれか、選ぶのは zenity / yad / PyGObject の GTK ダイアログのどれか
   Makefile                  上の 4 本・session-logout・power-dialog・翻訳・systemd ユニットを入れる。make install（/usr/local）か make install PREFIX=$HOME/.local
                                画面の文字は英語が元で gettext（text domain "wm2tj"）。訳は po/ja.po

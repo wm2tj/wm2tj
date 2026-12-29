@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=wm2tj (Wayland)
+Comment=A tiny window manager with tabs on the side, for Wayland
+Comment[ja]=横にタブの付いた小さなウィンドウマネージャー (Wayland 版)
+Exec=@BINDIR@/wm2tj-wl-session
+TryExec=@BINDIR@/wm2tj-wl
+Type=Application
+DesktopNames=wm2tj

@@ -58,4 +58,4 @@ for a in "$@"; do
 	--hibernate) power hibernate ;;
     esac
 done
-exec pkill -x 'wm2tj|wm2'   # wm2: builds from before the rename (no -u: BusyBox pkill lacks it)
+exec pkill -x 'wm2tj|wm2tj-wl|wm2'   # wm2tj-wl: the Wayland version; wm2: builds from before the rename (no -u: BusyBox pkill lacks it)
